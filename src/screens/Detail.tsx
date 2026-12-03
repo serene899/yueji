@@ -110,7 +110,7 @@ export function Detail({
           <Card className="space-y-3 px-4 py-4">
             {quotes.map((e) => (
               <blockquote key={e.id} className="border-l-2 border-cinnabar-500/60 pl-3">
-                <p className="font-serif text-[15px] italic leading-relaxed">「{e.quote}」</p>
+                <p className="selectable-text font-serif text-[15px] italic leading-relaxed">「{e.quote}」</p>
                 <p className="mt-0.5 text-[12px] text-ink/45">
                   {fmtDate(e.date)}
                   {e.page ? ` · 第 ${e.page} 页` : ''}
@@ -139,8 +139,8 @@ export function Detail({
                 </span>
                 {entryDurationText(work, e) ? <span className="shrink-0 text-[12.5px] text-ink/45">{entryDurationText(work, e)}</span> : null}
               </div>
-              {e.feeling && <p className="mt-1.5 text-[14.5px] leading-relaxed text-ink/75">{e.feeling}</p>}
-              {e.quote && <p className="mt-1.5 border-l-2 border-cinnabar-500/50 pl-2 font-serif text-[13.5px] italic leading-relaxed text-ink/60">「{e.quote}」</p>}
+              {e.feeling && <p className="selectable-text mt-1.5 text-[14.5px] leading-relaxed text-ink/75">{e.feeling}</p>}
+              {e.quote && <p className="selectable-text mt-1.5 border-l-2 border-cinnabar-500/50 pl-2 font-serif text-[13.5px] italic leading-relaxed text-ink/60">「{e.quote}」</p>}
               <p className="mt-1.5 text-[12px] text-ink/35">点按可编辑</p>
             </button>
           ))}

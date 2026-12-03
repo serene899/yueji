@@ -44,10 +44,10 @@
   }
 }
 html, body, #root { height: 100%; }
-html { background: rgb(var(--c-paper)); }
+html { background: rgb(var(--c-paper)); overscroll-behavior: none; }
 body {
   @apply bg-paper text-ink font-sans antialiased;
-  overscroll-behavior-y: none;
+  overscroll-behavior: none;
   -webkit-text-size-adjust: 100%;
   font-variant-numeric: tabular-nums;
 }
@@ -55,6 +55,32 @@ input, textarea, select, button { font-size: 16px; font-family: inherit; }
 input[type='date'] { -webkit-appearance: none; appearance: none; min-height: 44px; }
 .pt-safe { padding-top: env(safe-area-inset-top); }
 .pb-safe { padding-bottom: env(safe-area-inset-bottom); }
+
+/* App 化手感（v0.5.3，LIFEOS 五项目统一清单）：用起来像原生 App，不像网页。
+   ① 点按无灰色高亮（:root 已设，这里给所有元素兜底）
+   ② UI 区域禁选字、禁长按弹系统菜单；封面图禁长按存图菜单
+   ③ 点按无延迟、无双击缩放（底栏拖动手势区自带 touch-action:none，交集后仍为 none，不受影响）
+   ④ 页面无下拉刷新/橡皮筋回弹（html/body 的 overscroll-behavior:none 在上方）；App 内滚动区保留惯性
+   例外：输入框照常编辑；感受/摘句等正文加 .selectable-text，照常可选可复制 */
+* { -webkit-tap-highlight-color: transparent; }
+a, button, input, select, textarea, label, [role='button'], .pressable { touch-action: manipulation; }
+button, [role='button'], [role='radio'], [role='tab'], nav, .pressable, .ui-noselect {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+img { -webkit-touch-callout: none; }
+input, textarea, select, [contenteditable='true'] {
+  -webkit-user-select: text;
+  user-select: text;
+  -webkit-touch-callout: default;
+}
+.selectable-text {
+  -webkit-user-select: text;
+  user-select: text;
+  -webkit-touch-callout: default;
+}
+.sheet-panel, .momentum-scroll { -webkit-overflow-scrolling: touch; }
 
 @layer components {
   .card {

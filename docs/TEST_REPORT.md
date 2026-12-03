@@ -1,5 +1,18 @@
 # 阅迹测试报告
 
+## v0.5.3（2026-12-03：App 化手感统一清单）
+
+| 项目 | 结果 |
+|---|---|
+| TypeScript 类型检查（tsc -b） | 0 错误 |
+| 单元测试（vitest） | 58/58 通过 |
+| 端到端测试（Playwright） | 9/9 通过 |
+
+- e2e 新增：App 化手感计算样式探针（底栏/按钮禁选字、touch-action=manipulation、点按高亮透明、html overscroll-behavior=none）。
+- 纯 CSS/类名层改动，无逻辑回归；既有 8 例全过。
+
+---
+
 ## v0.5.2（2026-11-25：TMDB 片长自动补）
 
 | 项目 | 结果 |

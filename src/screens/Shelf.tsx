@@ -70,7 +70,7 @@ export function Shelf({
 
   return (
     <div className="px-4">
-      <div className="mb-3 mt-1 flex gap-1.5 overflow-x-auto pb-0.5" role="radiogroup" aria-label="作品筛选">
+      <div className="momentum-scroll mb-3 mt-1 flex gap-1.5 overflow-x-auto pb-0.5" role="radiogroup" aria-label="作品筛选">
         {FILTERS.map((f) => (
           <button
             key={f.value}
@@ -89,7 +89,7 @@ export function Shelf({
         ))}
       </div>
       {filter === 'other' && subOptions.length > 1 && (
-        <div className="mb-3 flex gap-1.5 overflow-x-auto pb-0.5" role="radiogroup" aria-label="细分类筛选">
+        <div className="momentum-scroll mb-3 flex gap-1.5 overflow-x-auto pb-0.5" role="radiogroup" aria-label="细分类筛选">
           {['all', ...subOptions].map((s) => (
             <button
               key={s}

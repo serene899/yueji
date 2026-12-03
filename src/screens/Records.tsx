@@ -63,9 +63,9 @@ export function Records({
                     </span>
                     <span className="shrink-0 text-[12px] text-ink/45">{Number(e.date.slice(8, 10))} 日</span>
                   </div>
-                  {e.feeling && <p className="mt-1 line-clamp-2 text-[14px] leading-relaxed text-ink/65">{e.feeling}</p>}
+                  {e.feeling && <p className="selectable-text mt-1 line-clamp-2 text-[14px] leading-relaxed text-ink/65">{e.feeling}</p>}
                   {e.quote && (
-                    <p className="mt-1 border-l-2 border-cinnabar-500/50 pl-2 font-serif text-[13.5px] italic leading-relaxed text-ink/60">
+                    <p className="selectable-text mt-1 border-l-2 border-cinnabar-500/50 pl-2 font-serif text-[13.5px] italic leading-relaxed text-ink/60">
                       「{e.quote}」
                     </p>
                   )}

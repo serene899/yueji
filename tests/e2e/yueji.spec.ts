@@ -419,3 +419,26 @@ test('TMDB 找封面（v0.5.1）：填了密钥后优先 TMDB，补导演/主演
   await expect(page.getByLabel('分类')).toHaveValue('剧情');
   await expect(page.getByLabel('片长分钟')).toHaveValue('99');
 });
+
+test('App 化手感（v0.5.3）：UI 禁选字/禁长按菜单、点按无延迟手势、页面无橡皮筋回弹', async ({ page }) => {
+  await page.goto('./');
+  const probe = await page.evaluate(() => {
+    const nav = document.querySelector('nav');
+    const btn = nav?.querySelector('button');
+    const cs = btn ? getComputedStyle(btn) : null;
+    const input = document.querySelector('input');
+    return {
+      navSelect: nav ? getComputedStyle(nav).userSelect : '',
+      btnSelect: cs?.userSelect ?? '',
+      btnTouch: cs?.touchAction ?? '',
+      btnTap: (cs as unknown as { webkitTapHighlightColor?: string })?.webkitTapHighlightColor ?? '',
+      overscroll: getComputedStyle(document.documentElement).overscrollBehavior,
+      inputSelect: input ? getComputedStyle(input).userSelect : 'no-input',
+    };
+  });
+  expect(probe.navSelect).toBe('none');
+  expect(probe.btnSelect).toBe('none');
+  expect(probe.btnTouch).toBe('manipulation');
+  expect(probe.btnTap).toBe('rgba(0, 0, 0, 0)');
+  expect(probe.overscroll).toBe('none');
+});

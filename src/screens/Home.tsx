@@ -157,7 +157,7 @@ export function Home({
                     <span className="shrink-0 text-[12px] text-ink/45">{fmtDate(date)}</span>
                   </div>
                   {e?.feeling ? (
-                    <p className="mt-1 line-clamp-2 text-[14px] leading-relaxed text-ink/65">{e.feeling}</p>
+                    <p className="selectable-text mt-1 line-clamp-2 text-[14px] leading-relaxed text-ink/65">{e.feeling}</p>
                   ) : (
                     <p className="mt-1 text-[13px] text-ink/45">
                       {w.status === 'done' ? `${statusText(w.type, w.status)} · 还没有记下感受` : '还没有记下感受'}
@@ -187,8 +187,8 @@ export function Home({
                 </span>
                 <span className="shrink-0 text-[12px] text-ink/45">{fmtDate(e.date)}</span>
               </div>
-              {e.feeling && <p className="mt-1 line-clamp-2 text-[14px] leading-relaxed text-ink/65">{e.feeling}</p>}
-              {e.quote && <p className="mt-1 border-l-2 border-cinnabar-500/50 pl-2 font-serif text-[13.5px] italic leading-relaxed text-ink/60">「{e.quote}」</p>}
+              {e.feeling && <p className="selectable-text mt-1 line-clamp-2 text-[14px] leading-relaxed text-ink/65">{e.feeling}</p>}
+              {e.quote && <p className="selectable-text mt-1 border-l-2 border-cinnabar-500/50 pl-2 font-serif text-[13.5px] italic leading-relaxed text-ink/60">「{e.quote}」</p>}
             </button>
           );
         })}

@@ -179,7 +179,7 @@ export default function App() {
 
   return (
     <div className="mx-auto flex min-h-dvh w-full max-w-[520px] flex-col">
-      <header className="pt-safe sticky top-0 z-30 bg-paper/90 backdrop-blur-xl">
+      <header className="pt-safe ui-noselect sticky top-0 z-30 bg-paper/90 backdrop-blur-xl">
         <div className="flex items-baseline justify-between px-5 pb-2 pt-3">
           <span className="font-serif text-[21px] font-bold tracking-wide">
             {detailWork ? '作品详情' : TITLES[tab]}
