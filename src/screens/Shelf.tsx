@@ -172,7 +172,7 @@ export function Shelf({
                       {[w.creator, w.type === 'other' ? w.subcategory || w.category : w.category, w.year].filter(Boolean).join(' · ')}
                       {w.type === 'tv' && w.totalEpisodes ? ` · 共 ${w.totalEpisodes} 集` : ''}
                     </div>
-                    {p !== null && (
+                    {p !== null && w.status !== 'done' && (
                       <div className="mt-2 flex items-center gap-2">
                         <div className="flex-1">
                           <ProgressBar value={p} tone={w.type === 'tv' ? 'tv' : 'book'} />
@@ -211,16 +211,21 @@ export function Shelf({
                     {statusText(w.type, w.status)}
                   </span>
                 </div>
-                <div className="mt-1.5 line-clamp-2 font-serif text-[13.5px] font-semibold leading-snug">《{w.title}》</div>
-                <div className="mt-0.5 truncate text-[11.5px] text-ink/50">{w.creator}</div>
-                {p !== null && (
-                  <div className="mt-1.5 flex items-center gap-1.5">
-                    <div className="flex-1">
-                      <ProgressBar value={p} tone={w.type === 'tv' ? 'tv' : 'book'} />
-                    </div>
-                    <span className="text-[10.5px] text-ink/50">{Math.round(p * 100)}%</span>
-                  </div>
-                )}
+                {/* 网格对齐（v0.5.4）：标题/作者/进度三段都占固定高度，有没有进度条每格总高一致，
+                    整行封面与文字才对得齐；已完成的作品不再画进度条（角标已写看完/读完，
+                    再画一条 100% 既冗余又曾让所有者困惑），进度详情页照常能看 */}
+                <div className="mt-1.5 line-clamp-2 h-[38px] font-serif text-[13.5px] font-semibold leading-snug">《{w.title}》</div>
+                <div className="mt-0.5 h-[17px] truncate text-[11.5px] text-ink/50">{w.creator}</div>
+                <div className="mt-1.5 flex h-[18px] items-center gap-1.5">
+                  {p !== null && w.status !== 'done' && (
+                    <>
+                      <div className="flex-1">
+                        <ProgressBar value={p} tone={w.type === 'tv' ? 'tv' : 'book'} />
+                      </div>
+                      <span className="text-[10.5px] text-ink/50">{Math.round(p * 100)}%</span>
+                    </>
+                  )}
+                </div>
               </button>
             );
           })}

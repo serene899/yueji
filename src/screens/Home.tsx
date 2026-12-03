@@ -28,8 +28,9 @@ export function Home({
   const ov = overview(works, entries);
   const reading = works.filter((w) => w.type === 'book' && w.status === 'doing');
   const watching = works.filter((w) => w.type === 'tv' && w.status === 'doing');
-  const recentView = recentWatching(works, entries, 5);
-  const recent = [...entries].sort((a, b) => (a.date === b.date ? b.createdAt - a.createdAt : a.date < b.date ? 1 : -1)).slice(0, 5);
+  // 首页只留最近 3 条（v0.5.4，所有者要求）：完整列表在书架/记录页，首页不无限变长
+  const recentView = recentWatching(works, entries, 3);
+  const recent = [...entries].sort((a, b) => (a.date === b.date ? b.createdAt - a.createdAt : a.date < b.date ? 1 : -1)).slice(0, 3);
   const byId = new Map(works.map((w) => [w.id, w]));
   const now = new Date();
 

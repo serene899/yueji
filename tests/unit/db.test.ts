@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { db, deleteEntry, deleteWork, putEntry, putWork, readAll, replaceAll } from '../../src/lib/db';
+import { completionEntryFor, db, deleteEntry, deleteWork, ensureAllCompletionEntries, putEntry, putWork, readAll, replaceAll } from '../../src/lib/db';
 import type { Entry, Work } from '../../src/lib/types';
 
 const book: Work = {
@@ -111,6 +111,48 @@ describe('syncWorkStatus 状态联动（v0.4.0）', () => {
     expect(w.status).toBe('done');
     expect(w.finishDate).toBe('2026-11-01');
   });
+describe('完成记录兜底（v0.5.4）', () => {
+  const movieDone: Work = {
+    id: 'm9', type: 'movie', title: '空枪', creator: '韩延', category: '剧情',
+    durationMin: 118, durationSec: 30, status: 'done', finishDate: '2026-11-26', highlight: false, createdAt: 1, updatedAt: 1,
+  };
+  it('completionEntryFor：电影带片长（含秒）、书带总页数、剧带总集数，日期取完成日期', () => {
+    const e = completionEntryFor(movieDone);
+    expect(e.date).toBe('2026-11-26');
+    expect(e.minutes).toBe(118);
+    expect(e.seconds).toBe(30);
+    expect(e.feeling).toBe('');
+    expect(e.quote).toBe('');
+    const b = completionEntryFor({ ...book, status: 'done', finishDate: '2026-11-01' });
+    expect(b.page).toBe(200);
+    expect(b.minutes).toBeUndefined();
+    const t = completionEntryFor({ id: 't9', type: 'tv', title: '剧', creator: '', category: '', totalEpisodes: 24, status: 'done', finishDate: '2026-11-20', highlight: false, createdAt: 1, updatedAt: 1 });
+    expect(t.episode).toBe(24);
+  });
+  it('putWork 存入已完成且零记录的电影 → 自动补一条完成记录，重复保存不重复补', async () => {
+    await putWork(movieDone);
+    await putWork(movieDone);
+    const all = await readAll();
+    expect(all.entries).toHaveLength(1);
+    expect(all.entries[0].workId).toBe('m9');
+    expect(all.entries[0].minutes).toBe(118);
+    expect(all.works[0].status).toBe('done');
+    expect(all.works[0].finishDate).toBe('2026-11-26');
+  });
+  it('未完成的作品不补；启动兜底只补零记录的已完成作品且幂等', async () => {
+    const doingBook: Work = { ...book, id: 'b9', status: 'doing' };
+    const doneWithEntry: Work = { ...movieDone, id: 'm8', title: '已有记录的片' };
+    const existing: Entry = { id: 'e8', workId: 'm8', date: '2026-11-25', minutes: 100, feeling: 'x', quote: '', createdAt: 1, updatedAt: 1 };
+    await replaceAll([movieDone, doneWithEntry, doingBook], [existing]);
+    await ensureAllCompletionEntries();
+    await ensureAllCompletionEntries();
+    const all = await readAll();
+    expect(all.entries.filter((e) => e.workId === 'm9')).toHaveLength(1);
+    expect(all.entries.filter((e) => e.workId === 'm8')).toHaveLength(1);
+    expect(all.entries.filter((e) => e.workId === 'b9')).toHaveLength(0);
+  });
+});
+
   it('电影第一条记录即看完，完成日期取记录日期', async () => {
     const mv: Work = {
       id: 'm1', type: 'movie', title: '重庆森林', creator: '王家卫', category: '剧情',

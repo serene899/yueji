@@ -1,6 +1,6 @@
-import { useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
-import { db } from './lib/db';
+import { db, ensureAllCompletionEntries } from './lib/db';
 import { Home } from './screens/Home';
 import { Shelf } from './screens/Shelf';
 import { Records } from './screens/Records';
@@ -83,6 +83,11 @@ export default function App() {
 
   const works = useLiveQuery(() => db.works.toArray(), [], []);
   const entries = useLiveQuery(() => db.entries.toArray(), [], []);
+
+  // v0.5.4：启动时给「已完成但零记录」的作品补完成记录（老数据一次愈合，幂等）
+  useEffect(() => {
+    void ensureAllCompletionEntries();
+  }, []);
   const workList = useMemo(() => works ?? [], [works]);
   const entryList = useMemo(() => entries ?? [], [entries]);
 

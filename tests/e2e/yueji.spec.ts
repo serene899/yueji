@@ -420,6 +420,47 @@ test('TMDB 找封面（v0.5.1）：填了密钥后优先 TMDB，补导演/主演
   await expect(page.getByLabel('片长分钟')).toHaveValue('99');
 });
 
+test('看完但没记记录的电影（v0.5.4）：自动补完成记录、回顾计入片长、首页最近只留 3 条', async ({ page }) => {
+  await page.goto('./');
+  // 联网加片式的建法：添加作品时直接选「看完」，从没用过「记一次」
+  await page.getByRole('button', { name: '添加第一部作品' }).click();
+  await page.getByRole('dialog').getByRole('radio', { name: '🎬 电影' }).click();
+  await page.getByLabel('作品名').fill('补记测试片');
+  await page.getByLabel('片长分钟').fill('90');
+  await page.getByRole('dialog').getByRole('radio', { name: '看完', exact: true }).click();
+  await page.getByLabel('完成日期').fill('2026-11-27');
+  await page.getByRole('button', { name: '保存', exact: true }).click();
+
+  // 记录页应能查到这部电影，时长按片长 90 分钟（= 1 小时 30 分）
+  await page.getByRole('button', { name: '记录' }).click();
+  await expect(page.getByText('《补记测试片》')).toBeVisible();
+  await expect(page.getByText(/1 小时 30 分/)).toBeVisible();
+
+  // 回顾总时长计入这 90 分钟
+  await page.getByRole('button', { name: '回顾' }).click();
+  await expect(page.getByText('1 小时 30 分')).toBeVisible();
+
+  // 再加三部看完的电影（完成日期逐日递减），首页最近观看/最近记录都只留最近 3 条
+  await page.getByRole('button', { name: '书架' }).click();
+  const extra: Array<[string, string]> = [
+    ['片三', '2026-11-26'],
+    ['片二', '2026-11-25'],
+    ['片一', '2026-11-24'],
+  ];
+  for (const [title, date] of extra) {
+    await page.getByRole('button', { name: '添加作品' }).click();
+    await page.getByRole('dialog').getByRole('radio', { name: '🎬 电影' }).click();
+    await page.getByLabel('作品名').fill(title);
+    await page.getByRole('dialog').getByRole('radio', { name: '看完', exact: true }).click();
+    await page.getByLabel('完成日期').fill(date);
+    await page.getByRole('button', { name: '保存', exact: true }).click();
+  }
+  await page.getByRole('button', { name: '首页' }).click();
+  await expect(page.getByText('《补记测试片》').first()).toBeVisible();
+  await expect(page.getByText('《片三》').first()).toBeVisible();
+  await expect(page.getByText('《片一》')).toHaveCount(0);
+});
+
 test('App 化手感（v0.5.3）：UI 禁选字/禁长按菜单、点按无延迟手势、页面无橡皮筋回弹', async ({ page }) => {
   await page.goto('./');
   const probe = await page.evaluate(() => {

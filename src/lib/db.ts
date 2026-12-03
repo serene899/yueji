@@ -1,5 +1,6 @@
 import Dexie, { type Table } from 'dexie';
-import type { Entry, Work } from './types';
+import { newId, type Entry, type Work } from './types';
+import { todayStr } from './time';
 
 // 本地数据库：数据只存在这台设备的浏览器里（IndexedDB），没有服务器。
 // v0.1.0 只有一张版本定义；以后加字段走「可选加键」，不升版本、不动旧数据（与生息同规矩）。
@@ -20,6 +21,49 @@ export const db = new YuejiDB();
 
 export async function putWork(w: Work): Promise<void> {
   await db.works.put({ ...w, updatedAt: Date.now() });
+  if (w.status === 'done') await ensureCompletionEntry(w.id);
+}
+
+/**
+ * 完成记录兜底（v0.5.4）：作品被标成看完/读完、却一条记录都没有时
+ * （典型：联网加片时在添加表单里直接选了「看完」，从没用过「记一次」），
+ * 按完成日期补一条记录——电影带片长、书带总页数、剧带总集数，感受/摘句留空。
+ * 否则「记录」页查无此片、年度回顾总时长也少算这部（所有者 2026-12-03 真机反馈：
+ * 《欢迎来龙餐馆》《空枪》只在首页最近观看里有，记录页没有、总时长对不上）。
+ * 补的是普通记录，用户可改可删；删光后状态联动会照旧把作品带回计划中（未锁定时）。
+ */
+export function completionEntryFor(w: Work): Entry {
+  const now = Date.now();
+  return {
+    id: newId(),
+    workId: w.id,
+    date: w.finishDate ?? todayStr(),
+    page: w.type === 'book' ? w.totalPages : undefined,
+    episode: w.type === 'tv' ? w.totalEpisodes : undefined,
+    minutes: w.type === 'movie' ? w.durationMin : undefined,
+    seconds: w.type === 'movie' ? w.durationSec : undefined,
+    feeling: '',
+    quote: '',
+    createdAt: now,
+    updatedAt: now,
+  };
+}
+
+export async function ensureCompletionEntry(workId: string): Promise<void> {
+  const w = await db.works.get(workId);
+  if (!w || w.status !== 'done') return;
+  const count = await db.entries.where('workId').equals(workId).count();
+  if (count > 0) return;
+  await putEntry(completionEntryFor(w));
+}
+
+/** 启动兜底：给所有「已完成但零记录」的作品补上完成记录（老数据同样受益，幂等） */
+export async function ensureAllCompletionEntries(): Promise<void> {
+  const done = await db.works.where('status').equals('done').toArray();
+  for (const w of done) {
+    const count = await db.entries.where('workId').equals(w.id).count();
+    if (count === 0) await putEntry(completionEntryFor(w));
+  }
 }
 
 export async function deleteWork(id: string): Promise<void> {
