@@ -98,7 +98,7 @@ export function Year({
         <div className="flex h-24 items-end gap-1.5" aria-label={`${year}年每月记录数`}>
           {r.monthlyEntries.map((n, i) => (
             <div key={i} className="flex flex-1 flex-col items-center gap-1">
-              <span className="text-[10px] text-ink/45">{n > 0 ? n : ''}</span>
+              <span className="text-[11px] text-ink/45">{n > 0 ? n : ''}</span>
               <div
                 className={`w-full rounded-t ${n > 0 ? 'bg-cinnabar-500/80' : 'bg-ink/[0.07]'}`}
                 style={{ height: `${Math.max(6, (n / maxMonth) * 72)}px` }}

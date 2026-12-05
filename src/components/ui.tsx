@@ -154,7 +154,7 @@ export function Cover({ work, variant = 'thumb' }: { work: Work; variant?: 'thum
       className={`${size} flex flex-col items-center justify-between border border-black/10 shadow-sm`}
       style={{ background: COVER_HUES[work.type] }}
     >
-      <span className={`${variant === 'thumb' ? 'mt-1.5 text-[10px]' : 'mt-3 text-[15px]'} text-white/85`}>
+      <span className={`${variant === 'thumb' ? 'mt-1.5 text-[11px]' : 'mt-3 text-[15px]'} text-white/85`}>
         {TYPE_ICON[work.type]}
       </span>
       <span
