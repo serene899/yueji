@@ -259,7 +259,7 @@ export default function App() {
                   key={t.key}
                   onClick={() => onTabClick(t.key)}
                   aria-current={active ? 'page' : undefined}
-                  className={`relative z-10 flex min-h-[52px] flex-1 flex-col items-center justify-center gap-0.5 rounded-[999px] transition-colors ${active ? 'text-cinnabar-600' : 'text-ink/55'}`}
+                  className={`relative z-10 flex min-h-[52px] flex-1 flex-col items-center justify-center gap-0.5 rounded-[999px] transition-colors ${active ? 'text-cinnabar-600' : 'text-ink/62'}`}
                 >
                   <TabIcon tab={t.key} active={active} />
                   <span className={`text-[11.5px] ${active ? 'font-semibold' : ''}`}>{t.label}</span>

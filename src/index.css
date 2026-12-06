@@ -23,22 +23,26 @@
     0 2px 6px rgb(60 40 20 / 0.08);
   --nav-pill-gloss: linear-gradient(180deg, rgb(255 255 255 / 0.8), rgb(255 255 255 / 0) 92%);
   --nav-pill-caustic: radial-gradient(62% 95% at 50% 100%, rgb(194 80 46 / 0.2), rgb(194 80 46 / 0) 70%);
-  /* Liquid Glass 统一配方（v0.5.6，规范 §2）：色调微调贴暖纸底——浅色带纸色暖意，深色带夜纸暖意。
-     只用于导航层与弹层；内容区（书架/列表/卡片）保持实色纸面，不玻璃化。 */
-  --glass-fill: rgb(255 251 243 / 0.58);
-  --glass-fill-strong: rgb(255 251 243 / 0.9); /* 弹层强配方：规范基准 0.72，暖纸上小字对比吃紧，加深填充保 ≥4.5:1 */
-  --glass-blur: blur(24px) saturate(1.6);
-  --glass-blur-strong: blur(32px) saturate(1.7);
-  --glass-rim: rgb(255 255 255 / 0.65);
+  /* Liquid Glass 加深轮（v0.5.7，仅显示层）：暖纸色调保留；只用于导航层与弹层；内容区保持实色纸面。
+     iPhone Safari：填充略加深 + 双沿 rim；合成层见 .glass-compose / 各玻璃面。字体规则未动。 */
+  --glass-fill: rgb(255 251 243 / 0.68);
+  --glass-fill-strong: rgb(255 251 243 / 0.92); /* 弹层强配方，暖纸上小字保 ≥4.5:1 */
+  --glass-blur: blur(28px) saturate(1.7);
+  --glass-blur-strong: blur(40px) saturate(1.85);
+  --glass-rim: rgb(255 255 255 / 0.72);
+  --glass-rim-outer: rgb(60 40 20 / 0.08);
   --glass-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 0.55),
-    inset 0 -1px 0 rgb(255 255 255 / 0.16),
-    0 8px 32px rgb(60 40 20 / 0.14);
+    inset 0 1px 0 rgb(255 255 255 / 0.6),
+    inset 0 -1px 0 rgb(255 255 255 / 0.18),
+    0 0 0 0.5px var(--glass-rim-outer),
+    0 10px 36px rgb(60 40 20 / 0.16),
+    0 2px 8px rgb(60 40 20 / 0.06);
   --glass-shadow-strong:
-    inset 0 1px 0 rgb(255 255 255 / 0.55),
-    inset 0 -1px 0 rgb(255 255 255 / 0.16),
-    0 16px 48px rgb(60 40 20 / 0.22);
-  --glass-topband: linear-gradient(180deg, rgb(255 255 255 / 0.22), rgb(255 255 255 / 0) 55%);
+    inset 0 1px 0 rgb(255 255 255 / 0.6),
+    inset 0 -1px 0 rgb(255 255 255 / 0.18),
+    0 0 0 0.5px var(--glass-rim-outer),
+    0 18px 52px rgb(60 40 20 / 0.24);
+  --glass-topband: linear-gradient(180deg, rgb(255 255 255 / 0.28), rgb(255 255 255 / 0) 55%);
   --ease-spring: cubic-bezier(0.32, 0.72, 0.24, 1);
   --ease-spring-soft: cubic-bezier(0.34, 1.25, 0.4, 1);
 }
@@ -59,18 +63,22 @@
       0 2px 6px rgb(0 0 0 / 0.4);
     --nav-pill-gloss: linear-gradient(180deg, rgb(255 255 255 / 0.28), rgb(255 255 255 / 0) 92%);
     --nav-pill-caustic: radial-gradient(62% 95% at 50% 100%, rgb(224 122 95 / 0.28), rgb(224 122 95 / 0) 70%);
-    --glass-fill: rgb(35 30 26 / 0.58);
-    --glass-fill-strong: rgb(35 30 26 / 0.92);
-    --glass-rim: rgb(255 255 255 / 0.28);
+    --glass-fill: rgb(35 30 26 / 0.7);
+    --glass-fill-strong: rgb(35 30 26 / 0.94);
+    --glass-rim: rgb(255 255 255 / 0.34);
+    --glass-rim-outer: rgb(0 0 0 / 0.45);
     --glass-shadow:
-      inset 0 1px 0 rgb(255 255 255 / 0.27),
-      inset 0 -1px 0 rgb(255 255 255 / 0.08),
-      0 8px 32px rgb(0 0 0 / 0.32);
+      inset 0 1px 0 rgb(255 255 255 / 0.3),
+      inset 0 -1px 0 rgb(255 255 255 / 0.1),
+      0 0 0 0.5px var(--glass-rim-outer),
+      0 10px 36px rgb(0 0 0 / 0.4),
+      0 2px 8px rgb(0 0 0 / 0.2);
     --glass-shadow-strong:
-      inset 0 1px 0 rgb(255 255 255 / 0.27),
-      inset 0 -1px 0 rgb(255 255 255 / 0.08),
-      0 16px 48px rgb(0 0 0 / 0.45);
-    --glass-topband: linear-gradient(180deg, rgb(255 255 255 / 0.11), rgb(255 255 255 / 0) 55%);
+      inset 0 1px 0 rgb(255 255 255 / 0.3),
+      inset 0 -1px 0 rgb(255 255 255 / 0.1),
+      0 0 0 0.5px var(--glass-rim-outer),
+      0 18px 52px rgb(0 0 0 / 0.5);
+    --glass-topband: linear-gradient(180deg, rgb(255 255 255 / 0.14), rgb(255 255 255 / 0) 55%);
   }
 }
 html, body, #root { height: 100%; }
@@ -121,27 +129,40 @@ input, textarea, select, [contenteditable='true'] {
   }
 }
 
-/* ---- Liquid Glass 面（v0.5.6）：仅导航层与弹层 ---- */
-/* 悬浮胶囊底栏：玻璃填充 + rim 镜面边 + inset 顶部高光 + 外投影；顶部高光带由背景层叠实现 */
+/* ---- Liquid Glass 面（v0.5.7）：仅导航层与弹层 ---- */
+.glass-compose {
+  isolation: isolate;
+  -webkit-transform: translate3d(0, 0, 0);
+  transform: translate3d(0, 0, 0);
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+}
+/* 悬浮胶囊底栏：玻璃填充 + rim 镜面边 + inset 顶部高光 + 外投影 */
 .glass-nav {
   background: var(--glass-topband), var(--glass-fill);
   -webkit-backdrop-filter: var(--glass-blur);
   backdrop-filter: var(--glass-blur);
   border: 1px solid var(--glass-rim);
   box-shadow: var(--glass-shadow);
+  isolation: isolate;
+  -webkit-transform: translate3d(0, 0, 0);
+  transform: translate3d(0, 0, 0);
 }
 /* 顶栏：静止时近透明，滚动后切玻璃配方（.is-scrolled 由 App 切换） */
 .glass-header {
   background: rgb(var(--c-paper) / 0.35);
-  transition: background 0.25s ease, box-shadow 0.25s ease;
+  transition: background 0.25s ease, box-shadow 0.25s ease, -webkit-backdrop-filter 0.25s ease, backdrop-filter 0.25s ease;
 }
 .glass-header.is-scrolled {
   background: var(--glass-topband), var(--glass-fill);
   -webkit-backdrop-filter: var(--glass-blur);
   backdrop-filter: var(--glass-blur);
-  box-shadow: inset 0 -1px 0 var(--glass-rim), 0 8px 32px rgb(60 40 20 / 0.08);
+  box-shadow: inset 0 -1px 0 var(--glass-rim), 0 10px 36px rgb(60 40 20 / 0.1);
+  isolation: isolate;
+  -webkit-transform: translate3d(0, 0, 0);
+  transform: translate3d(0, 0, 0);
 }
-/* 弹层：strong 玻璃 + rim + 顶部高光带 */
+/* 弹层：strong 玻璃 + rim + 顶部高光带；装饰不挡滑动 */
 .glass-sheet {
   background: var(--glass-topband), var(--glass-fill-strong);
   -webkit-backdrop-filter: var(--glass-blur-strong);
@@ -149,12 +170,18 @@ input, textarea, select, [contenteditable='true'] {
   border: 1px solid var(--glass-rim);
   border-bottom: none;
   box-shadow: var(--glass-shadow-strong);
+  isolation: isolate;
+  -webkit-transform: translate3d(0, 0, 0);
+  transform: translate3d(0, 0, 0);
 }
 .glass-sheet-bar {
   background: var(--glass-topband), var(--glass-fill-strong);
   -webkit-backdrop-filter: var(--glass-blur-strong);
   backdrop-filter: var(--glass-blur-strong);
   box-shadow: inset 0 -1px 0 rgb(var(--c-ink) / 0.06);
+  isolation: isolate;
+  -webkit-transform: translate3d(0, 0, 0);
+  transform: translate3d(0, 0, 0);
 }
 
 .sheet-panel { animation: sheet-up 0.32s var(--ease-spring); }
