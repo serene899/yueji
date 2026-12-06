@@ -80,6 +80,14 @@ export default function App() {
   const [tab, setTab] = useState<Tab>('home');
   const [detailId, setDetailId] = useState<string | null>(null);
   const [addWork, setAddWork] = useState(false);
+  // 顶栏滚动态：滚动后切 Liquid Glass 配方（仅显示层）
+  const [scrolled, setScrolled] = useState(false);
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 8);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
 
   const works = useLiveQuery(() => db.works.toArray(), [], []);
   const entries = useLiveQuery(() => db.entries.toArray(), [], []);
@@ -184,7 +192,7 @@ export default function App() {
 
   return (
     <div className="mx-auto flex min-h-dvh w-full max-w-[520px] flex-col">
-      <header className="pt-safe ui-noselect sticky top-0 z-30 bg-paper/90 backdrop-blur-xl">
+      <header className={`glass-header pt-safe ui-noselect sticky top-0 z-30 ${scrolled ? 'is-scrolled' : ''}`}>
         <div className="flex items-baseline justify-between px-5 pb-2 pt-3">
           <span className="font-serif text-[21px] font-bold tracking-wide">
             {detailWork ? '作品详情' : TITLES[tab]}
@@ -194,7 +202,7 @@ export default function App() {
         <div className="h-px bg-ink/[0.06]" />
       </header>
 
-      <main className="flex-1 pb-[calc(env(safe-area-inset-bottom)+92px)] pt-3">
+      <main className="flex-1 pb-[calc(env(safe-area-inset-bottom)+124px)] pt-3">
         <div key={detailWork ? `detail-${detailWork.id}` : tab} className="view-enter">
           {detailWork ? (
             <Detail work={detailWork} entries={entryList} onBack={() => setDetailId(null)} />
@@ -212,11 +220,15 @@ export default function App() {
         </div>
       </main>
 
-      <nav className="pb-safe fixed inset-x-0 bottom-0 z-40" aria-label="主导航">
-        <div className="mx-auto max-w-[520px] px-4 pb-2">
+      <nav
+        className="fixed inset-x-0 z-40"
+        style={{ bottom: 'calc(env(safe-area-inset-bottom) + 12px)' }}
+        aria-label="主导航"
+      >
+        <div className="mx-auto max-w-[520px] px-4">
           <div
             ref={barRef}
-            className="relative flex gap-1 rounded-[28px] border border-ink/[0.07] bg-card/85 p-1.5 shadow-[0_10px_30px_rgb(60_40_20/0.12)] backdrop-blur-xl"
+            className="glass-nav relative flex gap-1 rounded-[999px] p-1.5"
             style={{ touchAction: 'none' }}
             onPointerDown={onNavPointerDown}
           >
@@ -224,17 +236,17 @@ export default function App() {
             <div
               aria-hidden
               data-testid="nav-pill"
-              className="nav-pill-3d pointer-events-none absolute bottom-1.5 left-1.5 top-1.5 rounded-[22px]"
+              className="nav-pill-3d pointer-events-none absolute bottom-1.5 left-1.5 top-1.5 rounded-[999px]"
               style={{
                 width: segW ? segW : undefined,
                 opacity: segW ? 1 : 0,
                 transform: `translateX(${pillX}px) scaleX(${dragging ? pillStretch : pressed ? 1.05 : 1}) scaleY(${dragging ? 1 - (pillStretch - 1) * 0.35 : pressed ? 1.03 : 1}) skewX(${pillSkew}deg)`,
-                filter: dragging || pressed ? 'brightness(1.05)' : undefined,
+                filter: dragging || pressed ? 'brightness(1.08)' : undefined,
                 transition: dragging
                   ? 'none'
                   : pressed
                     ? 'transform 0.18s ease-out, filter 0.18s ease-out'
-                    : 'transform 0.5s cubic-bezier(0.34, 1.35, 0.64, 1), filter 0.25s ease-out',
+                    : 'transform 0.38s cubic-bezier(0.32, 0.72, 0.24, 1), filter 0.65s ease-out',
               }}
             >
               <span className="nav-pill-gloss" />
@@ -247,7 +259,7 @@ export default function App() {
                   key={t.key}
                   onClick={() => onTabClick(t.key)}
                   aria-current={active ? 'page' : undefined}
-                  className={`relative z-10 flex min-h-[52px] flex-1 flex-col items-center justify-center gap-0.5 rounded-[22px] transition-colors ${active ? 'text-cinnabar-600' : 'text-ink/45'}`}
+                  className={`relative z-10 flex min-h-[52px] flex-1 flex-col items-center justify-center gap-0.5 rounded-[999px] transition-colors ${active ? 'text-cinnabar-600' : 'text-ink/55'}`}
                 >
                   <TabIcon tab={t.key} active={active} />
                   <span className={`text-[11.5px] ${active ? 'font-semibold' : ''}`}>{t.label}</span>

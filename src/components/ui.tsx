@@ -41,8 +41,8 @@ export function Sheet({
   return (
     <div className="fixed inset-0 z-50" role="dialog" aria-modal="true" aria-label={title}>
       <button aria-label="关闭" className="absolute inset-0 bg-black/35" onClick={onClose} />
-      <div className="sheet-panel ui-noselect absolute inset-x-0 bottom-0 max-h-[92dvh] overflow-y-auto rounded-t-[24px] bg-paper pb-safe shadow-2xl">
-        <div className="sticky top-0 z-10 flex items-center justify-between bg-paper/95 px-5 pb-2 pt-4 backdrop-blur">
+      <div className="sheet-panel glass-sheet ui-noselect absolute inset-x-0 bottom-0 max-h-[92dvh] overflow-y-auto rounded-t-[32px] pb-safe">
+        <div className="glass-sheet-bar sticky top-0 z-10 flex items-center justify-between px-5 pb-2 pt-4">
           <h3 className="font-serif text-[18px] font-semibold">{title}</h3>
           <button
             onClick={onClose}
