@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { bookProgress, currentEpisode, currentPage, entryDurationText, entryMinutes, overview, recentWatching, tvProgress, yearReview } from '../../src/lib/stats';
+import { bookProgress, computeTvSessionSec, currentEpisode, currentPage, entryDurationText, entryMinutes, episodeRuntimeSec, overview, recentWatching, tvProgress, yearReview } from '../../src/lib/stats';
 import type { Entry, Work } from '../../src/lib/types';
 
 const book: Work = {
@@ -161,5 +161,60 @@ describe('recentWatching（P0 修复）', () => {
   it('书不进最近观看；多部作品按日期倒序', () => {
     const r = recentWatching([book, movie, tv], [...entries, ...tvEntries]);
     expect(r.map((x) => x.work.id)).toEqual(['t1', 'm1']);
+  });
+});
+
+describe('computeTvSessionSec 电视剧按位置算时长（v0.6.0）', () => {
+  const tvWork: Work = {
+    id: 't9', type: 'tv', title: '百日谎言', creator: '刘仁植', category: '历史',
+    totalEpisodes: 16, status: 'doing', highlight: false, createdAt: 1, updatedAt: 1,
+  };
+  const pos = (id: string, date: string, episode: number, posSec: number, createdAt: number): Entry => ({
+    id, workId: 't9', date, episode,
+    posMin: Math.floor(posSec / 60), posSec: posSec % 60,
+    feeling: '', quote: '', createdAt, updatedAt: createdAt,
+  });
+  const EP1 = 74 * 60 + 12; // 第 1 集全长 74:12
+  const first = pos('p1', '2026-12-08', 1, 47 * 60 + 27, 1); // 第一次看到 47:27
+
+  it('没有上次位置：这次位置就是时长', () => {
+    expect(computeTvSessionSec(tvWork, [], { episode: 1, posSec: 47 * 60 + 27 })).toBe(47 * 60 + 27);
+  });
+  it('同一集第二次：只算两次位置之差（47:27 → 74:12 得 26:45，不再重复累计）', () => {
+    expect(computeTvSessionSec(tvWork, [first], { episode: 1, posSec: EP1 })).toBe(26 * 60 + 45);
+  });
+  it('同一集位置倒退（重看）：从 0 算这次位置', () => {
+    expect(computeTvSessionSec(tvWork, [first], { episode: 1, posSec: 10 * 60 })).toBe(10 * 60);
+  });
+  it('跨集：上一集看到结尾 → 剩余 0（全长用历史最远位置估），只算这集位置', () => {
+    const done1 = pos('p2', '2026-12-09', 1, EP1, 2); // 第 1 集看到结尾 74:12
+    expect(computeTvSessionSec(tvWork, [first, done1], { episode: 2, posSec: 30 * 60 })).toBe(30 * 60);
+  });
+  it('跨集：上一集没看完 → 剩余按单集时长表补（第 1 集 74 分，看到 60:00，剩 14:00）', () => {
+    const w: Work = { ...tvWork, episodeRuntimes: { '1': 74 } };
+    const partial = pos('p3', '2026-12-09', 1, 60 * 60, 2);
+    expect(computeTvSessionSec(w, [first, partial], { episode: 2, posSec: 30 * 60 })).toBe(44 * 60);
+  });
+  it('跨集：有单集时长表时中间整集按表算', () => {
+    const w: Work = { ...tvWork, episodeRuntimes: { '1': 74, '2': 70 } };
+    const done1 = pos('p2', '2026-12-09', 1, EP1, 2);
+    // 第 1 集结尾 → 第 3 集 10:00：剩余 0 + 第 2 集整集 70:00 + 10:00
+    expect(computeTvSessionSec(w, [done1], { episode: 3, posSec: 10 * 60 })).toBe(80 * 60);
+  });
+  it('跨集且缺中间集时长、又无任何估计来源 → null（回落手填）', () => {
+    const bare: Work = { ...tvWork };
+    const done1 = pos('p2', '2026-12-09', 1, EP1, 2);
+    // 第 2 集从没出现过位置、无表、无典型时长 → 第 3 集算不出
+    expect(computeTvSessionSec(bare, [done1], { episode: 3, posSec: 10 * 60 })).toBeNull();
+    // 但有典型时长就用典型时长兜底
+    const withAvg: Work = { ...tvWork, episodeRunMin: 45 };
+    expect(computeTvSessionSec(withAvg, [done1], { episode: 3, posSec: 10 * 60 })).toBe(55 * 60);
+  });
+  it('episodeRuntimeSec 优先级：表 > 历史最远位置 > 典型时长', () => {
+    const w: Work = { ...tvWork, episodeRuntimes: { '1': 70 }, episodeRunMin: 45 };
+    expect(episodeRuntimeSec(w, [first], 1)).toBe(70 * 60);
+    expect(episodeRuntimeSec({ ...tvWork, episodeRunMin: 45 }, [first], 1)).toBe(47 * 60 + 27);
+    expect(episodeRuntimeSec({ ...tvWork, episodeRunMin: 45 }, [], 2)).toBe(45 * 60);
+    expect(episodeRuntimeSec(tvWork, [], 2)).toBeNull();
   });
 });

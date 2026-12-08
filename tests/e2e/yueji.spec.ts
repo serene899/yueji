@@ -461,6 +461,43 @@ test('看完但没记记录的电影（v0.5.4）：自动补完成记录、回�
   await expect(page.getByText('《片一》')).toHaveCount(0);
 });
 
+test('电视剧分段看一集（v0.6.0）：填播放位置，时长按位置差自动算，不再重复累计', async ({ page }) => {
+  await page.goto('./');
+  await page.getByRole('button', { name: '添加第一部作品' }).click();
+  await page.getByRole('dialog').getByRole('radio', { name: '📺 剧' }).click();
+  await page.getByLabel('作品名').fill('分段追剧测试');
+  await page.getByLabel('总集数').fill('16');
+  await page.getByRole('button', { name: '保存', exact: true }).click();
+  await page.getByRole('button', { name: '书架' }).click();
+  await page.getByText('《分段追剧测试》').first().click();
+
+  // 第一次：第 1 集看到 47:27 就停
+  await page.getByRole('button', { name: '＋ 记一次追剧' }).click();
+  await page.getByLabel('看到第几集').fill('1');
+  await page.getByLabel('本集位置分钟').fill('47');
+  await page.getByLabel('本集位置秒').fill('27');
+  await page.getByRole('button', { name: '保存记录' }).click();
+  await expect(page.getByText('47 分 27 秒').first()).toBeVisible();
+  await expect(page.getByText(/累计 47 分钟/)).toBeVisible();
+
+  // 第二次：接着看到第 1 集结尾 74:12 —— 这次时长应是 26:45，累计 1 小时 14 分（不是 2 小时 2 分）
+  await page.getByRole('button', { name: '＋ 记一次追剧' }).click();
+  await page.getByLabel('看到第几集').fill('1');
+  await page.getByLabel('本集位置分钟').fill('74');
+  await page.getByLabel('本集位置秒').fill('12');
+  await page.getByRole('button', { name: '保存记录' }).click();
+  await expect(page.getByText('26 分 45 秒').first()).toBeVisible();
+  await expect(page.getByText(/累计 1 小时 14 分/)).toBeVisible();
+
+  // 第三次：看第 2 集到 30:00 —— 第 1 集已看完，剩余 0，这次就是 30 分钟
+  await page.getByRole('button', { name: '＋ 记一次追剧' }).click();
+  await page.getByLabel('看到第几集').fill('2');
+  await page.getByLabel('本集位置分钟').fill('30');
+  await page.getByRole('button', { name: '保存记录' }).click();
+  await expect(page.getByText('30 分钟').first()).toBeVisible();
+  await expect(page.getByText(/累计 1 小时 44 分/)).toBeVisible();
+});
+
 test('App 化手感（v0.5.3）：UI 禁选字/禁长按菜单、点按无延迟手势、页面无橡皮筋回弹', async ({ page }) => {
   await page.goto('./');
   const probe = await page.evaluate(() => {

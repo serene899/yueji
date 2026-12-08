@@ -57,6 +57,49 @@ export async function ensureCompletionEntry(workId: string): Promise<void> {
   await putEntry(completionEntryFor(w));
 }
 
+/**
+ * 电视剧旧记录迁移（v0.6.0）：v0.6.0 前没有「播放位置」概念，所有者把位置
+ * （看到这一集的第几分几秒）填进了时长，同一集分两次看会被重复累计
+ * （《百日谎言》第 1 集：47:27 + 74:12 被算成 2 小时 2 分，实际只看 74:12）。
+ * 识别特征：同一集有 ≥2 条带时长的旧记录、位置逐条递增、每条 ≤ 200 分钟——
+ * 这种只可能是位置，不可能是时长。命中才改写：位置搬进 posMin/posSec，
+ * 时长重算为相邻位置之差（第一条 = 它自己的位置）。不命中的一律不动。
+ */
+export async function migrateTvEntryPositions(): Promise<void> {
+  const tvs = await db.works.where('type').equals('tv').toArray();
+  for (const w of tvs) {
+    const list = (await db.entries.where('workId').equals(w.id).toArray())
+      .filter((e) => e.posMin === undefined && e.posSec === undefined && e.episode !== undefined)
+      .sort((a, b) => (a.date === b.date ? a.createdAt - b.createdAt : a.date < b.date ? -1 : 1));
+    const byEp = new Map<number, Entry[]>();
+    for (const e of list) {
+      const g = byEp.get(e.episode!) ?? [];
+      g.push(e);
+      byEp.set(e.episode!, g);
+    }
+    for (const group of byEp.values()) {
+      if (group.length < 2) continue;
+      const secs = group.map((e) => (e.minutes ?? 0) * 60 + (e.seconds ?? 0));
+      if (secs.some((s) => s <= 0 || s > 200 * 60)) continue;
+      if (!secs.every((s, i) => i === 0 || s > secs[i - 1])) continue;
+      let prev = 0;
+      for (let i = 0; i < group.length; i++) {
+        const pos = secs[i];
+        const dur = i === 0 ? pos : pos - prev;
+        prev = pos;
+        await db.entries.put({
+          ...group[i],
+          posMin: Math.floor(pos / 60),
+          posSec: pos % 60,
+          minutes: Math.floor(dur / 60) || undefined,
+          seconds: dur % 60 || undefined,
+          updatedAt: Date.now(),
+        });
+      }
+    }
+  }
+}
+
 /** 启动兜底：给所有「已完成但零记录」的作品补上完成记录（老数据同样受益，幂等） */
 export async function ensureAllCompletionEntries(): Promise<void> {
   const done = await db.works.where('status').equals('done').toArray();

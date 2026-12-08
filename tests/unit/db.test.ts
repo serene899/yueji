@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { completionEntryFor, db, deleteEntry, deleteWork, ensureAllCompletionEntries, putEntry, putWork, readAll, replaceAll } from '../../src/lib/db';
+import { completionEntryFor, db, deleteEntry, deleteWork, ensureAllCompletionEntries, migrateTvEntryPositions, putEntry, putWork, readAll, replaceAll } from '../../src/lib/db';
 import type { Entry, Work } from '../../src/lib/types';
 
 const book: Work = {
@@ -163,5 +163,56 @@ describe('完成记录兜底（v0.5.4）', () => {
     const w = await getWork('m1');
     expect(w.status).toBe('done');
     expect(w.finishDate).toBe('2026-10-03');
+  });
+});
+
+describe('电视剧旧记录位置迁移（v0.6.0）', () => {
+  const tv: Work = {
+    id: 't1', type: 'tv', title: '百日谎言', creator: '刘仁植', category: '历史',
+    totalEpisodes: 16, status: 'doing', highlight: false, createdAt: 1, updatedAt: 1,
+  };
+  const e = (id: string, date: string, episode: number, minutes?: number, seconds?: number, createdAt = 1): Entry => ({
+    id, workId: 't1', date, episode, minutes, seconds, feeling: '', quote: '', createdAt, updatedAt: createdAt,
+  });
+
+  it('同一集两次「时长」逐条递增 → 识别为位置：第二条时长重算为位置差', async () => {
+    await replaceAll(
+      [tv],
+      [
+        e('a', '2026-12-08', 1, 47, 27, 1),
+        e('b', '2026-12-09', 1, 74, 12, 2),
+      ],
+    );
+    await migrateTvEntryPositions();
+    const all = await readAll();
+    const [a, b] = [...all.entries].sort((x, y) => x.createdAt - y.createdAt);
+    expect([a.posMin, a.posSec]).toEqual([47, 27]);
+    expect([a.minutes, a.seconds]).toEqual([47, 27]);
+    expect([b.posMin, b.posSec]).toEqual([74, 12]);
+    expect([b.minutes, b.seconds]).toEqual([26, 45]); // 累计从 2 小时 2 分修正为 74 分 12 秒
+    // 幂等：再跑一遍不再改
+    await migrateTvEntryPositions();
+    const again = await readAll();
+    expect(again.entries.find((x) => x.id === 'b')?.minutes).toBe(26);
+  });
+
+  it('不命中的不动：单条记录、时长不递增、超 200 分钟', async () => {
+    await replaceAll(
+      [tv],
+      [
+        e('a', '2026-12-08', 1, 47, 27, 1),
+        e('b', '2026-12-09', 1, 30, 0, 2), // 不递增
+        e('c', '2026-12-09', 2, 45, 0, 3), // 单条一集
+        e('d', '2026-12-10', 3, 210, 0, 4), // 超长
+        e('f', '2026-12-11', 3, 220, 0, 5),
+      ],
+    );
+    await migrateTvEntryPositions();
+    const all = await readAll();
+    for (const x of all.entries) {
+      expect(x.posMin).toBeUndefined();
+      expect(x.posSec).toBeUndefined();
+    }
+    expect(all.entries.find((x) => x.id === 'a')?.minutes).toBe(47);
   });
 });

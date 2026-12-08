@@ -29,6 +29,12 @@ export interface Work {
   durationSec?: number;
   /** 电视剧：总集数 */
   totalEpisodes?: number;
+  /** TMDB 条目 id（v0.6.0，可选，仅电视剧联网选中时存）：用来再拉每一集的时长 */
+  tmdbId?: number;
+  /** 单集典型时长（分钟，v0.6.0，可选）：TMDB episode_run_time，跨集算时长时兜底 */
+  episodeRunMin?: number;
+  /** 每一集的时长（分钟，v0.6.0，可选）：键为集数，来自 TMDB 分季接口 */
+  episodeRuntimes?: Record<string, number>;
   /** 「其他」类型的细分类（v0.4.0）：音乐/播客/纪录片/综艺/游戏/演出/展览/其他，可空 */
   subcategory?: string;
   /** 状态手动锁定（v0.4.0）：用户在编辑作品时手动改过状态即锁定，记记录只更新进度、不再自动改状态 */
@@ -59,6 +65,11 @@ export interface Entry {
   minutes?: number;
   /** 时长秒数（v0.4.3，可选，0–59）：与 minutes 共同表示一次时长，如 143 分 16 秒 */
   seconds?: number;
+  /** 电视剧播放位置（v0.6.0，可选）：这次看到「这一集的第几分几秒」——是位置不是时长；
+   *  minutes/seconds 仍是这次实际看的时长，由位置差自动算（见 stats.computeTvSessionSec） */
+  posMin?: number;
+  /** 播放位置秒数（v0.6.0，可选，0–59） */
+  posSec?: number;
   /** 当时的想法和感受 */
   feeling: string;
   /** 收藏的句子：书里的句子 / 电影的台词或片段描述 */

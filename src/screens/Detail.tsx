@@ -136,6 +136,9 @@ export function Detail({
                   {fmtDate(e.date)}
                   {e.page ? <span className="text-ink/50"> · 读到第 {e.page} 页</span> : null}
                   {e.episode ? <span className="text-ink/50"> · 看到第 {e.episode} 集</span> : null}
+                  {e.posMin !== undefined || e.posSec !== undefined ? (
+                    <span className="text-ink/50"> · 看到{fmtDuration(e.posMin, e.posSec)}处</span>
+                  ) : null}
                 </span>
                 {entryDurationText(work, e) ? <span className="shrink-0 text-[12.5px] text-ink/45">{entryDurationText(work, e)}</span> : null}
               </div>

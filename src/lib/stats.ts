@@ -52,6 +52,71 @@ export function entryMinutes(work: Work | undefined, e: Entry): number {
   return 0;
 }
 
+/** 电视剧记录的播放位置（秒）：v0.6.0 起记录可带「看到这一集的第几分几秒」；没带返回 null */
+export function entryPosSec(e: Entry): number | null {
+  if (e.posMin === undefined && e.posSec === undefined) return null;
+  return (e.posMin ?? 0) * 60 + (e.posSec ?? 0);
+}
+
+/** 上一个已知播放位置：按日期/创建时间排序，目标之前最近的一条带位置的记录 */
+export function prevTvPosition(
+  entries: Entry[],
+  opts?: { excludeId?: string; date?: string; createdAt?: number },
+): { episode: number; posSec: number } | null {
+  const bound = opts?.createdAt ?? Number.POSITIVE_INFINITY;
+  const dateBound = opts?.date ?? '9999-12-31';
+  const cands = entries
+    .filter((e) => e.id !== opts?.excludeId && e.episode !== undefined && entryPosSec(e) !== null)
+    .filter((e) => e.date < dateBound || (e.date === dateBound && e.createdAt < bound))
+    .sort((a, b) => (a.date === b.date ? a.createdAt - b.createdAt : a.date < b.date ? -1 : 1));
+  const last = cands[cands.length - 1];
+  return last ? { episode: last.episode!, posSec: entryPosSec(last)! } : null;
+}
+
+/** 某一集的时长（秒）：联网拿到的单集表优先，其次用「历史上看到过的最远位置」估，其次单集典型时长 */
+export function episodeRuntimeSec(work: Work, entries: Entry[], ep: number): number | null {
+  const fromTable = work.episodeRuntimes?.[String(ep)];
+  if (fromTable && fromTable > 0) return fromTable * 60;
+  let maxPos = 0;
+  for (const e of entries) {
+    if (e.episode === ep) maxPos = Math.max(maxPos, entryPosSec(e) ?? 0);
+  }
+  if (maxPos > 0) return maxPos;
+  if (work.episodeRunMin && work.episodeRunMin > 0) return work.episodeRunMin * 60;
+  return null;
+}
+
+/**
+ * 电视剧「这次实际看了多久」（秒），按播放位置差推算（v0.6.0）。
+ * 背景：所有者填进「时长」的其实是位置（看到这一集的第几分几秒）——同一集分两次看，
+ * 旧逻辑把两次位置相加（如 47:27 + 74:12 = 2 小时 2 分），实际只看了 74:12。
+ * 规则：无上次位置 → 这次位置即时长；同一集 → 两次位置之差（位置倒退视为重看，从 0 算）；
+ * 跨集 → 上一集剩余 + 中间整集 + 这集位置，缺任何一集时长返回 null（表单回落到手填时长）；
+ * 往回看更早的集 → 按这集位置从 0 算。
+ */
+export function computeTvSessionSec(
+  work: Work,
+  entries: Entry[],
+  target: { episode: number; posSec: number; excludeId?: string; date?: string; createdAt?: number },
+): number | null {
+  const prev = prevTvPosition(entries, target);
+  if (!prev) return target.posSec;
+  if (target.episode === prev.episode) {
+    const diff = target.posSec - prev.posSec;
+    return diff >= 0 ? diff : target.posSec;
+  }
+  if (target.episode < prev.episode) return target.posSec;
+  const prevRuntime = episodeRuntimeSec(work, entries, prev.episode);
+  if (prevRuntime === null) return null;
+  let total = Math.max(0, prevRuntime - prev.posSec) + target.posSec;
+  for (let ep = prev.episode + 1; ep < target.episode; ep++) {
+    const rt = episodeRuntimeSec(work, entries, ep);
+    if (rt === null) return null;
+    total += rt;
+  }
+  return total;
+}
+
 /** 一条记录的时长展示文案：记录自带时长优先，其次电影片长兜底，都没有则空串 */
 export function entryDurationText(work: Work | undefined, e: Entry): string {
   if (e.minutes || e.seconds) return fmtDuration(e.minutes, e.seconds);

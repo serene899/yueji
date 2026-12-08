@@ -49,6 +49,10 @@ function validWork(v: unknown): v is BackupWork {
     (v.cast === undefined || typeof v.cast === 'string') &&
     (v.statusLocked === undefined || typeof v.statusLocked === 'boolean') &&
     (v.durationSec === undefined || typeof v.durationSec === 'number') &&
+    (v.tmdbId === undefined || typeof v.tmdbId === 'number') &&
+    (v.episodeRunMin === undefined || typeof v.episodeRunMin === 'number') &&
+    (v.episodeRuntimes === undefined ||
+      (isRecord(v.episodeRuntimes) && Object.values(v.episodeRuntimes).every((n) => typeof n === 'number'))) &&
     typeof v.highlight === 'boolean' &&
     typeof v.createdAt === 'number' &&
     typeof v.updatedAt === 'number' &&
@@ -66,6 +70,8 @@ function validEntry(v: unknown): v is Entry {
     typeof v.feeling === 'string' &&
     typeof v.quote === 'string' &&
     (v.seconds === undefined || typeof v.seconds === 'number') &&
+    (v.posMin === undefined || typeof v.posMin === 'number') &&
+    (v.posSec === undefined || typeof v.posSec === 'number') &&
     typeof v.createdAt === 'number' &&
     typeof v.updatedAt === 'number'
   );

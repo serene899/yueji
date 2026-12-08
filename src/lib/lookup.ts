@@ -307,6 +307,8 @@ export interface TmdbExtras {
   runtimeMin?: number;
   /** 电视剧总集数 */
   episodes?: number;
+  /** 电视剧单集典型时长（分钟，episode_run_time 首个值） */
+  runMin?: number;
 }
 
 export function mapTmdbDetails(json: unknown, kind: 'movie' | 'tv'): TmdbExtras {
@@ -314,7 +316,34 @@ export function mapTmdbDetails(json: unknown, kind: 'movie' | 'tv'): TmdbExtras 
   if (kind === 'movie') {
     return { runtimeMin: typeof json.runtime === 'number' && json.runtime > 0 ? json.runtime : undefined };
   }
-  return { episodes: typeof json.number_of_episodes === 'number' && json.number_of_episodes > 0 ? json.number_of_episodes : undefined };
+  const runMin =
+    Array.isArray(json.episode_run_time) && typeof json.episode_run_time[0] === 'number' && json.episode_run_time[0] > 0
+      ? json.episode_run_time[0]
+      : undefined;
+  return { episodes: typeof json.number_of_episodes === 'number' && json.number_of_episodes > 0 ? json.number_of_episodes : undefined, runMin };
+}
+
+/** TMDB 分季接口 → 每集时长表（键为集数，值为分钟）。跨集算观看时长靠它（v0.6.0）。 */
+export function mapTmdbSeason(json: unknown): Record<string, number> {
+  if (!isRecord(json) || !Array.isArray(json.episodes)) return {};
+  const out: Record<string, number> = {};
+  for (const ep of json.episodes) {
+    if (isRecord(ep) && typeof ep.episode_number === 'number' && typeof ep.runtime === 'number' && ep.runtime > 0) {
+      out[String(ep.episode_number)] = ep.runtime;
+    }
+  }
+  return out;
+}
+
+/** 拉某一季每一集的时长（默认第 1 季；单季剧即全集）。失败返回空表。 */
+export async function fetchTmdbSeasonRuntimes(id: number, key: string, season = 1): Promise<Record<string, number>> {
+  try {
+    const params = new URLSearchParams({ api_key: key, language: 'zh-CN' });
+    const json = await fetchJson(`https://api.themoviedb.org/3/tv/${id}/season/${season}?${params.toString()}`);
+    return mapTmdbSeason(json);
+  } catch {
+    return {};
+  }
 }
 
 /** 拉 TMDB 详情补片长/总集数（搜索结果里没有这些，要按 id 再查一次详情）。失败返回空对象。 */

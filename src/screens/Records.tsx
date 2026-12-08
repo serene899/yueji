@@ -59,6 +59,9 @@ export function Records({
                       {TYPE_ICON[w.type]} 《{w.title}》
                       {e.page ? <span className="text-ink/50"> · 第 {e.page} 页</span> : null}
                       {e.episode ? <span className="text-ink/50"> · 第 {e.episode} 集</span> : null}
+                      {e.posMin !== undefined || e.posSec !== undefined ? (
+                        <span className="text-ink/50"> · 看到{fmtDuration(e.posMin, e.posSec)}处</span>
+                      ) : null}
                       {e.minutes || e.seconds ? <span className="text-ink/50"> · {fmtDuration(e.minutes, e.seconds)}</span> : null}
                     </span>
                     <span className="shrink-0 text-[12px] text-ink/45">{Number(e.date.slice(8, 10))} 日</span>

@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
-import { db, ensureAllCompletionEntries } from './lib/db';
+import { db, ensureAllCompletionEntries, migrateTvEntryPositions } from './lib/db';
 import { Home } from './screens/Home';
 import { Shelf } from './screens/Shelf';
 import { Records } from './screens/Records';
@@ -92,9 +92,12 @@ export default function App() {
   const works = useLiveQuery(() => db.works.toArray(), [], []);
   const entries = useLiveQuery(() => db.entries.toArray(), [], []);
 
-  // v0.5.4：启动时给「已完成但零记录」的作品补完成记录（老数据一次愈合，幂等）
+  // 启动数据愈合（幂等）：v0.6.0 电视剧旧记录位置迁移 + v0.5.4 完成记录兜底
   useEffect(() => {
-    void ensureAllCompletionEntries();
+    void (async () => {
+      await migrateTvEntryPositions();
+      await ensureAllCompletionEntries();
+    })();
   }, []);
   const workList = useMemo(() => works ?? [], [works]);
   const entryList = useMemo(() => entries ?? [], [entries]);
@@ -259,7 +262,7 @@ export default function App() {
                   key={t.key}
                   onClick={() => onTabClick(t.key)}
                   aria-current={active ? 'page' : undefined}
-                  className={`relative z-10 flex min-h-[52px] flex-1 flex-col items-center justify-center gap-0.5 rounded-[999px] transition-colors ${active ? 'text-cinnabar-600' : 'text-ink/62'}`}
+                  className={`relative z-10 flex min-h-[52px] flex-1 flex-col items-center justify-center gap-0.5 rounded-[999px] transition-colors ${active ? 'text-cinnabar-600' : 'text-ink/55'}`}
                 >
                   <TabIcon tab={t.key} active={active} />
                   <span className={`text-[11.5px] ${active ? 'font-semibold' : ''}`}>{t.label}</span>

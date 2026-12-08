@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { bgmTypesFor, mapBgmSubjects, mapOlDocs, mapTmdbCredits, mapTmdbDetails, mapTmdbResults, pickWikiEntity } from '../../src/lib/lookup';
+import { bgmTypesFor, mapBgmSubjects, mapOlDocs, mapTmdbCredits, mapTmdbDetails, mapTmdbResults, mapTmdbSeason, pickWikiEntity } from '../../src/lib/lookup';
 
 describe('mapOlDocs（Open Library 书封候选）', () => {
   it('只保留有封面的结果，作者/年份/封面地址正确映射', () => {
@@ -94,6 +94,27 @@ describe('mapTmdbDetails（v0.5.2 片长/总集数）', () => {
     expect(mapTmdbDetails({ runtime: 0 }, 'movie')).toEqual({ runtimeMin: undefined });
     expect(mapTmdbDetails({ number_of_episodes: 12 }, 'tv')).toEqual({ episodes: 12 });
     expect(mapTmdbDetails(null, 'movie')).toEqual({});
+  });
+  it('剧取单集典型时长 episode_run_time（v0.6.0）', () => {
+    expect(mapTmdbDetails({ number_of_episodes: 16, episode_run_time: [74, 72] }, 'tv')).toEqual({ episodes: 16, runMin: 74 });
+    expect(mapTmdbDetails({ number_of_episodes: 16, episode_run_time: [] }, 'tv')).toEqual({ episodes: 16, runMin: undefined });
+  });
+});
+
+describe('mapTmdbSeason（v0.6.0 每集时长表）', () => {
+  it('集数 → 分钟；无时长或形状不对的集跳过', () => {
+    const json = {
+      episodes: [
+        { episode_number: 1, runtime: 74 },
+        { episode_number: 2, runtime: 71 },
+        { episode_number: 3, runtime: null },
+        { episode_number: 4 },
+        'junk',
+      ],
+    };
+    expect(mapTmdbSeason(json)).toEqual({ '1': 74, '2': 71 });
+    expect(mapTmdbSeason(null)).toEqual({});
+    expect(mapTmdbSeason({})).toEqual({});
   });
 });
 

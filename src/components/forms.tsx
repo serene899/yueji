@@ -16,7 +16,8 @@ import {
 } from '../lib/types';
 import { db, deleteEntry, deleteWork, putEntry, putWork } from '../lib/db';
 import { processCover, processCoverBlob } from '../lib/image';
-import { bgmTypesFor, fetchImageBlob, fetchTmdbCredits, fetchTmdbDetails, fetchWikiCredits, getTmdbKey, searchCovers, searchTmdbCovers, type CoverCandidate } from '../lib/lookup';
+import { bgmTypesFor, fetchImageBlob, fetchTmdbCredits, fetchTmdbDetails, fetchTmdbSeasonRuntimes, fetchWikiCredits, getTmdbKey, searchCovers, searchTmdbCovers, type CoverCandidate } from '../lib/lookup';
+import { computeTvSessionSec, prevTvPosition } from '../lib/stats';
 import { fmtDuration, todayStr } from '../lib/time';
 import { Cover, DeleteButton, Field, Segmented, Sheet, inputCls } from './ui';
 
@@ -99,6 +100,10 @@ export function WorkForm({
   const [durationMin, setDurationMin] = useState(initial?.durationMin ? String(initial.durationMin) : '');
   const [durationSec, setDurationSec] = useState(initial?.durationSec ? String(initial.durationSec) : '');
   const [totalEpisodes, setTotalEpisodes] = useState(initial?.totalEpisodes ? String(initial.totalEpisodes) : '');
+  // v0.6.0：TMDB 联网补的单集时长资料（跨集自动算观看时长用），随作品存本机
+  const [tmdbId, setTmdbId] = useState<number | undefined>(initial?.tmdbId);
+  const [episodeRunMin, setEpisodeRunMin] = useState<number | undefined>(initial?.episodeRunMin);
+  const [episodeRuntimes, setEpisodeRuntimes] = useState<Record<string, number> | undefined>(initial?.episodeRuntimes);
   const [status, setStatus] = useState<WorkStatus>(initial?.status ?? 'planned');
   const [statusLocked, setStatusLocked] = useState(initial?.statusLocked ?? false);
   const [startDate, setStartDate] = useState(initial?.startDate ?? '');
@@ -205,6 +210,17 @@ export function WorkForm({
             setTotalEpisodes(String(extras.episodes));
             filled.push('总集数');
           }
+          if (type === 'tv') {
+            // v0.6.0：存下 TMDB id 与单集时长（典型值 + 第一季逐集表），
+            // 之后记追剧时跨集时长能自动算（第一集剩多少 + 中间整集 + 这集位置）
+            setTmdbId(c.tmdb.id);
+            if (extras.runMin && !episodeRunMin) setEpisodeRunMin(extras.runMin);
+            const runtimes = await fetchTmdbSeasonRuntimes(c.tmdb.id, getTmdbKey());
+            if (Object.keys(runtimes).length) {
+              setEpisodeRuntimes(runtimes);
+              filled.push('单集时长');
+            }
+          }
         }
         if (credits) {
           if (!creator.trim() && credits.director) {
@@ -260,6 +276,9 @@ export function WorkForm({
       durationMin: dur.minutes,
       durationSec: dur.seconds,
       totalEpisodes: type === 'tv' && totalEpisodes ? Number(totalEpisodes) : undefined,
+      tmdbId: type === 'tv' ? tmdbId : undefined,
+      episodeRunMin: type === 'tv' ? episodeRunMin : undefined,
+      episodeRuntimes: type === 'tv' ? episodeRuntimes : undefined,
       status,
       statusLocked,
       startDate: startDate || undefined,
@@ -516,22 +535,76 @@ export function EntryForm({
   const [episode, setEpisode] = useState(initial?.episode ? String(initial.episode) : '');
   const [minutes, setMinutes] = useState(initial?.minutes ? String(initial.minutes) : '');
   const [seconds, setSeconds] = useState(initial?.seconds ? String(initial.seconds) : '');
+  // v0.6.0（仅电视剧）：播放位置——看到这一集的第几分几秒，与「时长」是两回事
+  const [posMin, setPosMin] = useState(initial?.posMin !== undefined ? String(initial.posMin) : '');
+  const [posSec, setPosSec] = useState(initial?.posSec !== undefined ? String(initial.posSec) : '');
   const [feeling, setFeeling] = useState(initial?.feeling ?? '');
   const [quote, setQuote] = useState(initial?.quote ?? '');
   // 感受/句子默认收起：只记进度时不用面对一堆输入框；编辑已有内容时自动展开
   const [more, setMore] = useState(Boolean(initial?.feeling || initial?.quote));
+  const workEntries = useLiveQuery(() => db.entries.where('workId').equals(work.id).toArray(), [work.id], []);
+
+  const isTv = work.type === 'tv';
+  const epNum = isTv && episode ? Number(episode) : undefined;
+  const posFilled = isTv && (posMin !== '' || posSec !== '');
+  const posTotalSec = (posMin ? Number(posMin) : 0) * 60 + (posSec ? Number(posSec) : 0);
+  const manualFilled = minutes !== '' || seconds !== '';
+  const prevPos =
+    isTv && workEntries
+      ? prevTvPosition(workEntries, { excludeId: initial?.id, date: date || todayStr(), createdAt: initial?.createdAt })
+      : null;
+  const autoSec =
+    isTv && epNum && posFilled && workEntries
+      ? computeTvSessionSec(work, workEntries, {
+          episode: epNum,
+          posSec: posTotalSec,
+          excludeId: initial?.id,
+          date: date || todayStr(),
+          createdAt: initial?.createdAt,
+        })
+      : null;
+  const posPreview = !posFilled
+    ? null
+    : manualFilled
+      ? '这次时长按你下面填的记，位置只用来下次接着算。'
+      : autoSec !== null
+        ? `按位置自动算：这次约看 ${fmtDuration(Math.floor(autoSec / 60), autoSec % 60) || '0 秒'}。`
+        : '跨集的部分还缺单集时长，这次先按下方的时长记（不填就不计时长）。';
 
   async function save() {
     const now = Date.now();
     const dur = splitDuration(minutes, seconds);
+    let outMinutes = dur.minutes;
+    let outSeconds = dur.seconds;
+    let outPosMin: number | undefined;
+    let outPosSec: number | undefined;
+    if (isTv && epNum && posFilled) {
+      const pos = splitDuration(posMin, posSec);
+      outPosMin = pos.minutes;
+      outPosSec = pos.seconds;
+      if (!manualFilled && workEntries) {
+        // 时长没手填 → 按位置差自动算（算不出就留空，不瞎猜）
+        const sec = computeTvSessionSec(work, workEntries, {
+          episode: epNum,
+          posSec: posTotalSec,
+          excludeId: initial?.id,
+          date: date || todayStr(),
+          createdAt: initial?.createdAt,
+        });
+        outMinutes = sec !== null ? Math.floor(sec / 60) || undefined : undefined;
+        outSeconds = sec !== null ? sec % 60 || undefined : undefined;
+      }
+    }
     const e: Entry = {
       id: initial?.id ?? newId(),
       workId: work.id,
       date: date || todayStr(),
       page: work.type === 'book' && page ? Number(page) : undefined,
       episode: work.type === 'tv' && episode ? Number(episode) : undefined,
-      minutes: dur.minutes,
-      seconds: dur.seconds,
+      minutes: outMinutes,
+      seconds: outSeconds,
+      posMin: outPosMin,
+      posSec: outPosSec,
       feeling: feeling.trim(),
       quote: quote.trim(),
       createdAt: initial?.createdAt ?? now,
@@ -560,13 +633,25 @@ export function EntryForm({
           </Field>
         )}
       </div>
+      {isTv && (
+        <Field
+          label={`看到这一集的第几分几秒（可不填）${
+            prevPos ? ` · 上次第 ${prevPos.episode} 集看到 ${fmtDuration(Math.floor(prevPos.posSec / 60), prevPos.posSec % 60)}` : ''
+          }`}
+        >
+          <DurationInputs min={posMin} sec={posSec} onMin={setPosMin} onSec={setPosSec} minLabel="本集位置分钟" secLabel="本集位置秒" />
+          {posPreview && <p className="mt-1.5 text-[12.5px] leading-relaxed text-ink/45">{posPreview}</p>}
+        </Field>
+      )}
       <Field
         label={
           work.type === 'movie'
             ? `时长${work.durationMin || work.durationSec ? `（片长 ${fmtDuration(work.durationMin, work.durationSec)}）` : ''}`
             : work.type === 'book'
               ? '这次读了多久（可不填）'
-              : '这次看了多久（可不填）'
+              : isTv
+                ? '这次看了多久（可不填，不填按位置自动算）'
+                : '这次看了多久（可不填）'
         }
       >
         <DurationInputs min={minutes} sec={seconds} onMin={setMinutes} onSec={setSeconds} minLabel="时长分钟" secLabel="时长秒" />
