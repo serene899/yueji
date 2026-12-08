@@ -9,7 +9,7 @@
   --c-paper: 247 242 233;
   --c-ink: 32 28 24;
   --c-card: 255 253 248;
-  /* v0.6.1 主题橙（顺确认）；暖纸底与宋体/数字规则不变 */
+  /* v0.6.2 主题橙；暖纸底与宋体/数字规则不变；Deep Apple Sheet 拖关闭 */
   --accent: #e86a17;
   --accent-soft: rgb(232 106 23 / 0.12);
   /* 底栏 3D 液态玻璃指示块（v0.4.1，机制与造型沿用生息 v0.4.4，折射染色换成阅迹的主题橙）：
@@ -226,3 +226,24 @@ input, textarea, select, [contenteditable='true'] {
   -webkit-box-orient: vertical;
   overflow: hidden;
 }
+
+/* ========== v0.6.2 Deep Apple pass（字体规则未改） ========== */
+.large-title {
+  font-family: "Songti SC", "Noto Serif SC", "Source Han Serif SC", serif;
+  font-size: 34px;
+  font-weight: 700;
+  letter-spacing: 0.4px;
+  line-height: 1.15;
+}
+.list-row {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 12px 16px;
+  transition: background 0.15s ease, transform 0.18s var(--ease-spring-soft);
+}
+.list-row:active { background: rgb(var(--c-ink) / 0.06); }
+@media (prefers-reduced-motion: reduce) {
+  .sheet-panel { transition: none !important; }
+}
+

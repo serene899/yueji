@@ -196,11 +196,11 @@ export default function App() {
   return (
     <div className="mx-auto flex min-h-dvh w-full max-w-[520px] flex-col">
       <header className={`glass-header pt-safe ui-noselect sticky top-0 z-30 ${scrolled ? 'is-scrolled' : ''}`}>
-        <div className="flex items-baseline justify-between px-5 pb-2 pt-3">
-          <span className="font-serif text-[21px] font-bold tracking-wide">
+        <div className={`flex items-end justify-between px-5 pb-2 ${scrolled ? 'pt-2' : 'pt-3'}`}>
+          <span className={`font-serif font-bold tracking-wide transition-[font-size,line-height] duration-300 [transition-timing-function:var(--ease-spring)] ${scrolled ? 'text-[17px] leading-tight' : 'text-[28px] leading-[1.15]'}`}>
             {detailWork ? '作品详情' : TITLES[tab]}
           </span>
-          <span className="font-serif text-[13px] text-cinnabar-600">阅迹 · LIFEOS</span>
+          <span className="font-serif text-[13px] text-cinnabar-600 pb-0.5">阅迹 · LIFEOS</span>
         </div>
         <div className="h-px bg-ink/[0.06]" />
       </header>
