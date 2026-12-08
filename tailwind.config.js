@@ -10,7 +10,7 @@ export default {
         ink: 'rgb(var(--c-ink) / <alpha-value>)',
         card: 'rgb(var(--c-card) / <alpha-value>)',
         // 朱砂：阅迹的主强调色（印章/书签的红）
-        cinnabar: { 50: '#fbf1ec', 100: '#f6ddd2', 300: '#e09a7f', 500: '#c2502e', 600: '#a83e21', 700: '#8c331b' },
+        cinnabar: { 50: '#fff4e8', 100: '#ffe4c7', 300: '#f0a35a', 500: '#e86a17', 600: '#d35400', 700: '#a84300' },
         // 靛青：电影的辅助色
         indigo2: { 100: '#dde4f2', 500: '#44639e', 600: '#37538a' },
         // 松绿：保留（状态点缀）
