@@ -9,7 +9,7 @@
   --c-paper: 247 242 233;
   --c-ink: 32 28 24;
   --c-card: 255 253 248;
-  /* v0.6.2 主题橙；暖纸底与宋体/数字规则不变；Deep Apple Sheet 拖关闭 */
+  /* v0.6.3 主题橙；暖纸底与宋体/数字规则不变；记录页 iOS 分组列表 */
   --accent: #e86a17;
   --accent-soft: rgb(232 106 23 / 0.12);
   /* 底栏 3D 液态玻璃指示块（v0.4.1，机制与造型沿用生息 v0.4.4，折射染色换成阅迹的主题橙）：
@@ -247,3 +247,50 @@ input, textarea, select, [contenteditable='true'] {
   .sheet-panel { transition: none !important; }
 }
 
+/* ========== v0.6.3 记录页：iOS 分组 inset + sticky 月头（字体规则未改） ========== */
+.records-month { margin-bottom: 8px; }
+.records-month-head {
+  position: sticky;
+  top: calc(env(safe-area-inset-top) + 52px);
+  z-index: 20;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 4px 10px;
+  margin: 0 -4px;
+  background: linear-gradient(180deg, rgb(var(--c-paper) / 0.96) 55%, rgb(var(--c-paper) / 0.72) 85%, rgb(var(--c-paper) / 0));
+  backdrop-filter: blur(10px) saturate(1.2);
+  -webkit-backdrop-filter: blur(10px) saturate(1.2);
+}
+.records-month-head.is-first { padding-top: 4px; }
+.records-group {
+  /* 内容实底可读；外阴影更克制，像 iOS inset grouped */
+  box-shadow: 0 1px 0 rgb(var(--c-ink) / 0.04), 0 6px 18px rgb(60 40 20 / 0.045) !important;
+}
+.records-row {
+  min-height: 72px;
+  padding: 12px 14px;
+  transition: background 0.15s ease, transform 0.18s var(--ease-spring-soft);
+}
+.records-row:active { background: rgb(var(--c-ink) / 0.055); }
+.records-row-sep {
+  border-top: 0.5px solid rgb(var(--c-ink) / 0.08);
+  margin-top: 0;
+}
+.records-quote {
+  border-left: 2.5px solid color-mix(in srgb, var(--accent) 55%, transparent);
+  padding-left: 10px;
+}
+.records-page .cover-img {
+  border-radius: 8px;
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.12), 0 4px 10px rgb(0 0 0 / 0.06);
+  border-color: rgb(var(--c-ink) / 0.08);
+}
+@media (prefers-reduced-transparency: reduce) {
+  .records-month-head {
+    background: rgb(var(--c-paper));
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+}

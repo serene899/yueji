@@ -211,15 +211,15 @@ export function Cover({ work, variant = 'thumb' }: { work: Work; variant?: 'thum
       ? 'h-[184px] w-[138px] rounded-[12px]'
       : variant === 'grid'
         ? 'aspect-[2/3] w-full rounded-[10px]'
-        : 'h-[68px] w-[50px] shrink-0 rounded-[6px]';
+        : 'h-[72px] w-[52px] shrink-0 rounded-[8px]';
 
   if (url) {
-    return <img src={url} alt={`《${work.title}》封面`} loading="lazy" className={`cover-img ${size} border border-ink/10 object-cover shadow-sm`} />;
+    return <img src={url} alt={`《${work.title}》封面`} loading="lazy" className={`cover-img ${size} border border-ink/[0.08] object-cover shadow-[0_1px_2px_rgb(0_0_0/0.12),0_4px_10px_rgb(0_0_0/0.06)]`} />;
   }
   return (
     <div
       aria-hidden
-      className={`${size} flex flex-col items-center justify-between border border-black/10 shadow-sm`}
+      className={`${size} flex flex-col items-center justify-between border border-black/10 shadow-[0_1px_2px_rgb(0_0_0/0.14),0_4px_10px_rgb(0_0_0/0.08)]`}
       style={{ background: COVER_HUES[work.type] }}
     >
       <span className={`${variant === 'thumb' ? 'mt-1.5 text-[11px]' : 'mt-3 text-[15px]'} text-white/85`}>
