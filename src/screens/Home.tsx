@@ -36,12 +36,9 @@ export function Home({
 
   if (works.length === 0) {
     return (
-      <div className="px-5 pt-10">
-        <h1 className="font-serif text-[26px] font-bold">阅迹</h1>
-        <p className="mt-2 leading-relaxed text-ink/60">
-          读过什么、看过什么，以及它们带给你的感受，
-          <br />
-          都记在这里，慢慢攒成你自己的精神档案。
+      <div className="card mx-4 p-4">
+        <p className="leading-relaxed text-ink/60">
+          读过什么、看过什么，以及它们带给你的感受，都记在这里，慢慢攒成你自己的精神档案。
         </p>
         <button onClick={onAddWork} className="mt-6 w-full rounded-2xl bg-cinnabar-600 py-3.5 text-[16px] font-semibold text-white">
           添加第一部作品
@@ -53,7 +50,7 @@ export function Home({
   return (
     <div className="px-4">
       <div className="px-1 pb-1 pt-1">
-        <p className="text-[13px] text-ink/50">
+        <p className="tabular-nums text-[13px] text-ink/50">
           {now.getMonth() + 1} 月 {now.getDate()} 日 · 星期{WEEKDAYS[now.getDay()]}
         </p>
         <p className="mt-1 font-serif text-[19px] font-semibold">{greeting()}，今天想记点什么？</p>
@@ -91,12 +88,12 @@ export function Home({
                   <div className="min-w-0 flex-1">
                     <div className="flex items-baseline justify-between gap-3">
                       <span className="font-serif text-[16px] font-semibold">《{w.title}》</span>
-                      {p !== null && <span className="text-[13px] font-medium text-cinnabar-600">{Math.round(p * 100)}%</span>}
+                      {p !== null && <span className="tabular-nums text-[13px] font-medium text-cinnabar-600">{Math.round(p * 100)}%</span>}
                     </div>
                     <div className="mt-0.5 text-[13px] text-ink/50">
                       {w.creator}
-                      {page > 0 && ` · 读到 ${page} 页`}
-                      {w.totalPages ? ` / ${w.totalPages} 页` : ''}
+                      <span className="tabular-nums">{page > 0 && ` · 读到 ${page} 页`}
+                      {w.totalPages ? ` / ${w.totalPages} 页` : ''}</span>
                     </div>
                     {p !== null && (
                       <div className="mt-2.5">
@@ -118,12 +115,12 @@ export function Home({
                   <div className="min-w-0 flex-1">
                     <div className="flex items-baseline justify-between gap-3">
                       <span className="font-serif text-[16px] font-semibold">《{w.title}》</span>
-                      {p !== null && <span className="text-[13px] font-medium text-iris-600">{Math.round(p * 100)}%</span>}
+                      {p !== null && <span className="tabular-nums text-[13px] font-medium text-iris-600">{Math.round(p * 100)}%</span>}
                     </div>
                     <div className="mt-0.5 text-[13px] text-ink/50">
                       {w.creator}
-                      {ep > 0 && ` · 看到第 ${ep} 集`}
-                      {w.totalEpisodes ? ` / ${w.totalEpisodes} 集` : ''}
+                      <span className="tabular-nums">{ep > 0 && ` · 看到第 ${ep} 集`}
+                      {w.totalEpisodes ? ` / ${w.totalEpisodes} 集` : ''}</span>
                     </div>
                     {p !== null && (
                       <div className="mt-2.5">
@@ -153,9 +150,9 @@ export function Home({
                   <div className="flex items-baseline justify-between gap-3">
                     <span className="font-serif text-[15px] font-semibold">
                       {TYPE_ICON[w.type]} 《{w.title}》
-                      {e?.episode ? <span className="font-sans text-[12.5px] font-normal text-ink/50"> 第 {e.episode} 集</span> : null}
+                      {e?.episode ? <span className="tabular-nums font-sans text-[12.5px] font-normal text-ink/50"> 第 {e.episode} 集</span> : null}
                     </span>
-                    <span className="shrink-0 text-[12px] text-ink/45">{fmtDate(date)}</span>
+                    <span className="tabular-nums shrink-0 text-[12px] text-ink/45">{fmtDate(date)}</span>
                   </div>
                   {e?.feeling ? (
                     <p className="selectable-text mt-1 line-clamp-2 text-[14px] leading-relaxed text-ink/65">{e.feeling}</p>
@@ -180,13 +177,13 @@ export function Home({
           return (
             <button key={e.id} onClick={() => onOpenWork(w.id)} className="pressable block w-full px-4 py-3 text-left">
               <div className="flex items-baseline justify-between gap-3">
-                <span className="text-[14px] font-medium">
+                <span className="font-serif text-[16px] font-medium">
                   {TYPE_ICON[w.type]} 《{w.title}》
-                  {e.page ? <span className="text-ink/50"> · 第 {e.page} 页</span> : null}
-                  {e.episode ? <span className="text-ink/50"> · 第 {e.episode} 集</span> : null}
-                  {e.minutes || e.seconds ? <span className="text-ink/50"> · {fmtDuration(e.minutes, e.seconds)}</span> : null}
+                  {e.page ? <span className="tabular-nums text-ink/50"> · 第 {e.page} 页</span> : null}
+                  {e.episode ? <span className="tabular-nums text-ink/50"> · 第 {e.episode} 集</span> : null}
+                  {e.minutes || e.seconds ? <span className="tabular-nums text-ink/50"> · {fmtDuration(e.minutes, e.seconds)}</span> : null}
                 </span>
-                <span className="shrink-0 text-[12px] text-ink/45">{fmtDate(e.date)}</span>
+                <span className="tabular-nums shrink-0 text-[12px] text-ink/45">{fmtDate(e.date)}</span>
               </div>
               {e.feeling && <p className="selectable-text mt-1 line-clamp-2 text-[14px] leading-relaxed text-ink/65">{e.feeling}</p>}
               {e.quote && <p className="selectable-text mt-1 border-l-2 border-cinnabar-500/50 pl-2 font-serif text-[13.5px] italic leading-relaxed text-ink/60">「{e.quote}」</p>}

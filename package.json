@@ -35,7 +35,7 @@
     "typecheck": "tsc -b"
   },
   "type": "module",
-  "version": "0.6.3",
+  "version": "0.6.4",
   "allowScripts": {
     "esbuild@0.21.5": true
   }

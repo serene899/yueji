@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type PointerEvent as PE, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { TYPE_ICON, type Work } from '../lib/types';
 
 export function Card({ children, className = '' }: { children: ReactNode; className?: string }) {
@@ -14,7 +14,7 @@ export function SectionTitle({ children, right }: { children: ReactNode; right?:
   );
 }
 
-/** 底部弹出层：表单和详情里的操作都用它，iPhone 上单手可达；v0.6.2 支持抓手下拉关闭（速度/位移） */
+/** 底部弹出层：表单和详情里的操作都用它，iPhone 上单手可达 */
 export function Sheet({
   open,
   onClose,
@@ -26,11 +26,6 @@ export function Sheet({
   title: string;
   children: ReactNode;
 }) {
-  const [dragY, setDragY] = useState(0);
-  const [dragging, setDragging] = useState(false);
-  const dragYRef = useRef(0);
-  const dragRef = useRef<{ startY: number; lastY: number; lastT: number; active: boolean; vel: number } | null>(null);
-
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
@@ -42,73 +37,13 @@ export function Sheet({
     };
   }, [open, onClose]);
 
-  useEffect(() => {
-    if (!open) {
-      dragYRef.current = 0;
-      setDragY(0);
-      setDragging(false);
-    }
-  }, [open]);
-
   if (!open) return null;
-
-  const onHandlePointerDown = (e: PE) => {
-    if (e.button > 0) return;
-    (e.currentTarget as HTMLElement).setPointerCapture?.(e.pointerId);
-    dragRef.current = { startY: e.clientY, lastY: e.clientY, lastT: performance.now(), active: true, vel: 0 };
-    setDragging(true);
-  };
-  const onHandlePointerMove = (e: PE) => {
-    const d = dragRef.current;
-    if (!d?.active) return;
-    const now = performance.now();
-    const dy = Math.max(0, e.clientY - d.startY);
-    const dt = Math.max(1, now - d.lastT);
-    d.vel = (e.clientY - d.lastY) / dt;
-    d.lastY = e.clientY;
-    d.lastT = now;
-    dragYRef.current = dy;
-    setDragY(dy);
-  };
-  const endDrag = () => {
-    const d = dragRef.current;
-    if (!d?.active) return;
-    d.active = false;
-    setDragging(false);
-    const dy = dragYRef.current;
-    if (dy > 120 || d.vel > 0.65) {
-      setDragY(Math.max(dy, 280));
-      window.setTimeout(() => onClose(), 180);
-    } else {
-      dragYRef.current = 0;
-      setDragY(0);
-    }
-  };
 
   return (
     <div className="fixed inset-0 z-50" role="dialog" aria-modal="true" aria-label={title}>
-      <button
-        aria-label="关闭"
-        className="absolute inset-0 bg-black/35"
-        style={{ opacity: Math.max(0.12, 1 - dragY / 420) }}
-        onClick={onClose}
-      />
-      <div
-        className="sheet-panel glass-sheet ui-noselect absolute inset-x-0 bottom-0 max-h-[92dvh] overflow-y-auto rounded-t-[32px] pb-safe"
-        style={{
-          transform: dragY ? `translateY(${dragY}px)` : undefined,
-          transition: dragging ? 'none' : 'transform 0.38s cubic-bezier(0.32, 0.72, 0.24, 1)',
-        }}
-      >
-        <div
-          className="glass-sheet-bar sticky top-0 z-10 px-5 pb-2 pt-3"
-          style={{ touchAction: 'none' }}
-          onPointerDown={onHandlePointerDown}
-          onPointerMove={onHandlePointerMove}
-          onPointerUp={endDrag}
-          onPointerCancel={endDrag}
-        >
-          <div className="mx-auto mb-3 h-[5px] w-9 rounded-full bg-ink/20" aria-hidden />
+      <button aria-label="关闭背景" className="sheet-backdrop absolute inset-0" onClick={onClose} />
+      <div className="sheet-panel absolute inset-x-0 bottom-0 max-h-[92dvh] overflow-y-auto pb-safe">
+        <div className="sheet-head sticky top-0 z-10">
           <div className="flex items-center justify-between">
             <h3 className="font-serif text-[18px] font-semibold">{title}</h3>
             <button
@@ -185,9 +120,9 @@ export function ProgressBar({ value, tone = 'book' }: { value: number; tone?: 'b
 /** 无封面时的占位色：书暖（朱砂）、剧蓝紫、电影冷蓝、其他灰褐，低饱和 */
 const COVER_HUES: Record<Work['type'], string> = {
   book: 'linear-gradient(150deg,#b6502f,#8c331b)',
-  tv: 'linear-gradient(150deg,#7a76cf,#4c49a0)',
+  tv: 'linear-gradient(150deg,#5e56ac,#4c49a0)',
   movie: 'linear-gradient(150deg,#4a6ca8,#2f4a7d)',
-  other: 'linear-gradient(150deg,#7a6a53,#57492f)',
+  other: 'linear-gradient(150deg,#6a5945,#57492f)',
 };
 
 /**
@@ -227,7 +162,7 @@ export function Cover({ work, variant = 'thumb' }: { work: Work; variant?: 'thum
       </span>
       <span
         className={`px-1.5 text-center font-serif font-semibold leading-tight text-white ${
-          variant === 'thumb' ? 'text-[10.5px]' : 'text-[16px]'
+          variant === 'thumb' ? 'text-[11px]' : 'text-[16px]'
         }`}
         style={{
           display: '-webkit-box',
@@ -238,7 +173,7 @@ export function Cover({ work, variant = 'thumb' }: { work: Work; variant?: 'thum
       >
         {work.title}
       </span>
-      <span className={`${variant === 'thumb' ? 'mb-1.5 text-[8px]' : 'mb-3 text-[11px]'} max-w-full truncate px-1 text-white/70`}>
+      <span className={`${variant === 'thumb' ? 'mb-1.5 text-[11px]' : 'mb-3 text-[11px]'} max-w-full truncate px-1 text-white`}>
         {work.creator}
       </span>
     </div>

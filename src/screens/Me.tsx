@@ -60,15 +60,15 @@ export function Me({ worksCount, entriesCount }: { worksCount: number; entriesCo
     <div className="px-4">
       <SectionTitle>我的档案</SectionTitle>
       <Card className="px-4 py-4">
-        <p className="text-[15px] leading-relaxed text-ink/75">
-          现在共有 <b>{worksCount}</b> 部作品、<b>{entriesCount}</b> 条记录。
+        <p className="text-[17px] leading-relaxed text-ink/75">
+          现在共有 <b className="tabular-nums">{worksCount}</b> 部作品、<b className="tabular-nums">{entriesCount}</b> 条记录。
           全部数据只存在这台手机的浏览器里，没有服务器，也不上传任何地方。
         </p>
       </Card>
 
       <SectionTitle>发到人生K线图</SectionTitle>
       <Card className="space-y-3 px-4 py-4">
-        <p className="text-[14px] leading-relaxed text-ink/70">
+        <p className="text-[17px] leading-relaxed text-ink/70">
           把阅读时长和阅读/观影活动打包成一个小文件，交给人生K线图算「学习」和「精神生活」两维。
           只发事实，不发你写的感受和摘句原文。
         </p>
@@ -100,7 +100,7 @@ export function Me({ worksCount, entriesCount }: { worksCount: number; entriesCo
           }}
         />
         {pendingFile && (
-          <div className="rounded-xl bg-amber-500/10 px-3.5 py-3 text-[14px] leading-relaxed text-ink/80">
+          <div className="rounded-xl bg-amber-500/10 px-3.5 py-3 text-[17px] leading-relaxed text-ink/80">
             已选择「{pendingFile.name}」。恢复会<b>替换</b>当前全部数据，确定继续吗？
             <div className="mt-2.5 flex gap-2">
               <button onClick={doImport} className="flex-1 rounded-lg bg-cinnabar-600 py-2 font-semibold text-white">
@@ -118,7 +118,7 @@ export function Me({ worksCount, entriesCount }: { worksCount: number; entriesCo
             </div>
           </div>
         )}
-        {msg && <p className="text-[14px] leading-relaxed text-ink/70">{msg}</p>}
+        {msg && <p className="text-[17px] leading-relaxed text-ink/70">{msg}</p>}
         <p className="text-[13px] font-medium leading-relaxed text-ink/60">{hint}</p>
         <p className="text-[13px] leading-relaxed text-ink/45">
           换手机、清浏览器之前，先导出一份备份存好；到了新环境打开阅迹，在这里选「从备份文件恢复」就能把档案搬过去（封面图也在备份里，会一起回来）。
@@ -128,7 +128,7 @@ export function Me({ worksCount, entriesCount }: { worksCount: number; entriesCo
 
       <SectionTitle>联网海报源（TMDB）</SectionTitle>
       <Card className="space-y-3 px-4 py-4">
-        <p className="text-[14px] leading-relaxed text-ink/70">
+        <p className="text-[17px] leading-relaxed text-ink/70">
           TMDB 是海报和演职员最全的免费资料库。把你自己注册的 TMDB 密钥填进来，
           「联网找封面」就会优先从 TMDB 找——真人电影的海报命中率会高很多，选中后导演、主演、类型一起补上。
           没填也能用（走 Bangumi + Wikidata）。
@@ -171,7 +171,7 @@ export function Me({ worksCount, entriesCount }: { worksCount: number; entriesCo
         {tmdbMsg && <p className="text-[13.5px] leading-relaxed text-ink/70">{tmdbMsg}</p>}
         <p className="text-[13px] leading-relaxed text-ink/45">
           还没有密钥？去{' '}
-          <a href="https://www.themoviedb.org/signup" target="_blank" rel="noreferrer" className="font-medium text-cinnabar-600 underline">
+          <a href="https://www.themoviedb.org/signup" target="_blank" rel="noreferrer" className="inline-flex items-center font-medium text-cinnabar-600 underline">
             TMDB 官网免费注册
           </a>
           ，拿到 API Key 后粘贴到上面。密钥只存在这台手机的浏览器里，不进备份、不上传任何地方。
@@ -180,12 +180,12 @@ export function Me({ worksCount, entriesCount }: { worksCount: number; entriesCo
 
       <SectionTitle>关于阅迹</SectionTitle>
       <Card className="px-4 py-4">
-        <p className="font-serif text-[15px] leading-relaxed text-ink/75">
+        <p className="font-serif text-[17px] leading-relaxed text-ink/75">
           阅迹是 LIFEOS 的一角：一座只属于你自己的精神档案。
           它不社交、没有点赞和排行，只是安安静静地记下你读过什么、看过什么，
           以及在不同时间里，它们给过你什么样的感受。
         </p>
-        <p className="mt-3 text-[13px] text-ink/45">阅迹 v0.6.3 · LIFEOS 项目 05</p>
+        <p className="mt-3 text-[13px] text-ink/45">阅迹 v0.6.4 · LIFEOS 项目 05</p>
       </Card>
     </div>
   );

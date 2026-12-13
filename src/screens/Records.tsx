@@ -45,7 +45,7 @@ export function Records({
         <section key={month} className="records-month" aria-label={`${Number(month.slice(0, 4))} 年 ${Number(month.slice(5, 7))} 月`}>
           <div className={`records-month-head ${gi === 0 ? 'is-first' : ''}`}>
             <h2 className="font-serif text-[22px] font-semibold tracking-wide leading-tight">
-              {Number(month.slice(0, 4))} 年 {Number(month.slice(5, 7))} 月
+              <span className="tabular-nums">{Number(month.slice(0, 4))}</span> 年 <span className="tabular-nums">{Number(month.slice(5, 7))}</span> 月
             </h2>
             <span className="shrink-0 text-[12px] font-semibold tabular-nums text-cinnabar-600/90">{list.length} 条</span>
           </div>

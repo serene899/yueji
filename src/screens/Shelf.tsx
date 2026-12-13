@@ -34,12 +34,10 @@ export function Shelf({
   works,
   entries,
   onOpenWork,
-  onAddWork,
 }: {
   works: Work[];
   entries: Entry[];
   onOpenWork: (id: string) => void;
-  onAddWork: () => void;
 }) {
   const [filter, setFilter] = useState<Filter>('all');
   const [status, setStatus] = useState<StatusFilter>('all');
@@ -70,7 +68,7 @@ export function Shelf({
 
   return (
     <div className="px-4">
-      <div className="momentum-scroll mb-3 mt-1 flex gap-1.5 overflow-x-auto pb-0.5" role="radiogroup" aria-label="作品筛选">
+      <div className="flex-wrap mb-3 mt-1 flex gap-1.5 overflow-x-auto pb-0.5" role="radiogroup" aria-label="作品筛选">
         {FILTERS.map((f) => (
           <button
             key={f.value}
@@ -80,7 +78,7 @@ export function Shelf({
               setFilter(f.value);
               setSub('all');
             }}
-            className={`shrink-0 rounded-full px-3.5 py-1.5 text-[14px] transition ${
+            className={`grow rounded-xl px-1.5 py-1.5 text-[14px] transition ${
               filter === f.value ? 'bg-cinnabar-600 font-semibold text-white' : 'bg-ink/[0.06] text-ink/65'
             }`}
           >
@@ -89,7 +87,7 @@ export function Shelf({
         ))}
       </div>
       {filter === 'other' && subOptions.length > 1 && (
-        <div className="momentum-scroll mb-3 flex gap-1.5 overflow-x-auto pb-0.5" role="radiogroup" aria-label="细分类筛选">
+        <div className="flex-wrap mb-3 flex gap-1.5 overflow-x-auto pb-0.5" role="radiogroup" aria-label="细分类筛选">
           {['all', ...subOptions].map((s) => (
             <button
               key={s}
@@ -105,19 +103,19 @@ export function Shelf({
           ))}
         </div>
       )}
-      <div className="mb-3 flex gap-2">
+      <div className="mb-4 flex flex-wrap gap-2">
         <input
           aria-label="搜索作品"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder="搜索作品、作者或主演"
-          className="min-w-0 flex-1 rounded-xl border border-ink/10 bg-card px-3.5 py-2 text-[15px] outline-none"
+          className="min-w-0 basis-full rounded-xl border border-ink/10 bg-card px-3.5 py-2 text-[15px] outline-none"
         />
         <select
           aria-label="状态筛选"
           value={status}
           onChange={(e) => setStatus(e.target.value as StatusFilter)}
-          className="rounded-xl border border-ink/10 bg-card px-2 py-2 text-[14px]"
+          className="flex-1 rounded-xl border border-ink/10 bg-card px-2 py-2 text-[14px]"
         >
           <option value="all">全部状态</option>
           {(Object.keys(STATUS_LABEL) as WorkStatus[]).map((s) => (
@@ -148,7 +146,7 @@ export function Shelf({
 
       {list.length === 0 ? (
         <Card>
-          <Empty text="这里还没有作品" hint="点右下角的 + 添加一本书、一部剧或一部电影" />
+          <Empty text="这里还没有作品" hint="点右上角的 + 添加一本书、一部剧或一部电影" />
         </Card>
       ) : view === 'list' ? (
         <div className="space-y-2.5">
@@ -168,7 +166,7 @@ export function Shelf({
                         {statusText(w.type, w.status)}
                       </span>
                     </div>
-                    <div className="mt-1 text-[13px] text-ink/50">
+                    <div className="tabular-nums mt-1 text-[13px] text-ink/50">
                       {[w.creator, w.type === 'other' ? w.subcategory || w.category : w.category, w.year].filter(Boolean).join(' · ')}
                       {w.type === 'tv' && w.totalEpisodes ? ` · 共 ${w.totalEpisodes} 集` : ''}
                     </div>
@@ -177,7 +175,7 @@ export function Shelf({
                         <div className="flex-1">
                           <ProgressBar value={p} tone={w.type === 'tv' ? 'tv' : 'book'} />
                         </div>
-                        <span className="text-[12px] text-ink/50">
+                        <span className="tabular-nums text-[12px] text-ink/50">
                           {w.type === 'tv' ? `看到 ${currentEpisode(w, entries)} 集 · ` : ''}
                           {Math.round(p * 100)}%
                         </span>
@@ -198,7 +196,7 @@ export function Shelf({
                 <div className="relative">
                   <Cover work={w} variant="grid" />
                   <span
-                    className={`absolute left-1.5 top-1.5 rounded-full bg-card/90 px-1.5 py-px text-[10.5px] font-semibold backdrop-blur-sm ${
+                    className={`absolute left-1.5 top-1.5 rounded-full bg-card px-1.5 py-px text-[12px] font-semibold ${
                       w.status === 'done'
                         ? 'text-cinnabar-600'
                         : w.status === 'doing'
@@ -222,7 +220,7 @@ export function Shelf({
                       <div className="flex-1">
                         <ProgressBar value={p} tone={w.type === 'tv' ? 'tv' : 'book'} />
                       </div>
-                      <span className="text-[10.5px] text-ink/50">{Math.round(p * 100)}%</span>
+                      <span className="tabular-nums text-[12px] text-ink/50">{Math.round(p * 100)}%</span>
                     </>
                   )}
                 </div>
@@ -231,14 +229,6 @@ export function Shelf({
           })}
         </div>
       )}
-
-      <button
-        onClick={onAddWork}
-        aria-label="添加作品"
-        className="fixed bottom-[calc(env(safe-area-inset-bottom)+96px)] right-5 z-40 flex h-14 w-14 items-center justify-center rounded-full bg-cinnabar-600 text-[26px] font-light text-white shadow-lg shadow-cinnabar-600/30 active:bg-cinnabar-700"
-      >
-        +
-      </button>
     </div>
   );
 }

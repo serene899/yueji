@@ -44,7 +44,7 @@ export function Year({
       <div className="mb-1 mt-2 text-center">
         <div className="flex items-center justify-center gap-5">
           <button aria-label="上一年" onClick={() => setYear(year - 1)} className="px-2 py-1 text-[20px] text-ink/50">‹</button>
-          <span className="font-serif text-[30px] font-bold tracking-wide">{year}</span>
+          <span className="tabular-nums text-[30px] font-bold tracking-wide">{year}</span>
           <button
             aria-label="下一年"
             onClick={() => setYear(year + 1)}
@@ -95,15 +95,15 @@ export function Year({
 
       <SectionTitle>每个月的记录</SectionTitle>
       <Card className="px-4 py-4">
-        <div className="flex h-24 items-end gap-1.5" aria-label={`${year}年每月记录数`}>
+        <div className="flex h-28 items-end gap-0.5" aria-label={`${year}年每月记录数`}>
           {r.monthlyEntries.map((n, i) => (
-            <div key={i} className="flex flex-1 flex-col items-center gap-1">
-              <span className="text-[11px] text-ink/45">{n > 0 ? n : ''}</span>
+            <div key={i} className="flex min-w-0 flex-1 flex-col items-center gap-1">
+              <span className="tabular-nums text-[11px] text-ink/45">{n > 0 ? n : ''}</span>
               <div
                 className={`w-full rounded-t ${n > 0 ? 'bg-cinnabar-500/80' : 'bg-ink/[0.07]'}`}
                 style={{ height: `${Math.max(6, (n / maxMonth) * 72)}px` }}
               />
-              <span className="whitespace-nowrap text-[9.5px] text-ink/45">{i + 1}月</span>
+              <span className="whitespace-nowrap tabular-nums text-[11px] text-ink/45">{i + 1}</span>
             </div>
           ))}
         </div>

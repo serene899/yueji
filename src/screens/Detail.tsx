@@ -40,7 +40,7 @@ export function Detail({
       <div className="flex flex-col items-center text-center">
         <Cover work={work} variant="detail" />
         <h1 className="mt-3 font-serif text-[22px] font-bold leading-snug">《{work.title}》</h1>
-        <p className="mt-1 text-[14px] text-ink/55">
+        <p className="tabular-nums mt-1 text-[14px] text-ink/55">
           {[
             work.creator,
             work.category,
@@ -54,11 +54,11 @@ export function Detail({
         {work.cast && <p className="mt-1 max-w-full text-[13px] leading-relaxed text-ink/50">主演 {work.cast}</p>}
         <div className="mt-2 flex flex-wrap items-center justify-center gap-1.5 text-[12.5px]">
           <span className="rounded-full bg-ink/[0.06] px-2.5 py-1 text-ink/65">{statusText(work.type, work.status)}</span>
-          {work.startDate && <span className="rounded-full bg-ink/[0.06] px-2.5 py-1 text-ink/65">{fmtDate(work.startDate)} 开始</span>}
-          {work.finishDate && <span className="rounded-full bg-cinnabar-500/10 px-2.5 py-1 text-cinnabar-600">{fmtDate(work.finishDate)} 完成</span>}
+          {work.startDate && <span className="tabular-nums rounded-full bg-ink/[0.06] px-2.5 py-1 text-ink/65">{fmtDate(work.startDate)} 开始</span>}
+          {work.finishDate && <span className="tabular-nums rounded-full bg-cinnabar-500/10 px-2.5 py-1 text-cinnabar-600">{fmtDate(work.finishDate)} 完成</span>}
           {work.highlight && <span className="rounded-full bg-cinnabar-500/10 px-2.5 py-1 text-cinnabar-600">印象深刻</span>}
-          {list.length > 0 && <span className="rounded-full bg-ink/[0.06] px-2.5 py-1 text-ink/65">{list.length} 次记录</span>}
-          {totalMinutes > 0 && <span className="rounded-full bg-ink/[0.06] px-2.5 py-1 text-ink/65">累计 {fmtMinutes(totalMinutes)}</span>}
+          {list.length > 0 && <span className="tabular-nums rounded-full bg-ink/[0.06] px-2.5 py-1 text-ink/65">{list.length} 次记录</span>}
+          {totalMinutes > 0 && <span className="tabular-nums rounded-full bg-ink/[0.06] px-2.5 py-1 text-ink/65">累计 {fmtMinutes(totalMinutes)}</span>}
           {work.statusLocked && <span className="rounded-full bg-ink/[0.06] px-2.5 py-1 text-ink/45">状态手动管理中</span>}
         </div>
       </div>
@@ -69,7 +69,7 @@ export function Detail({
             <span className="text-[14px] text-ink/60">阅读进度</span>
             <span className="text-[17px] font-bold tabular-nums text-cinnabar-600">
               {p !== null ? `${Math.round(p * 100)}%` : '—'}
-              <span className="ml-2 text-[13px] font-normal text-ink/50">读到 {page} / {work.totalPages} 页</span>
+              <span className="tabular-nums ml-2 text-[13px] font-normal text-ink/50">读到 {page} / {work.totalPages} 页</span>
             </span>
           </div>
           <ProgressBar value={p ?? 0} />
@@ -86,7 +86,7 @@ export function Detail({
             <span className="text-[14px] text-ink/60">追剧进度</span>
             <span className="text-[17px] font-bold tabular-nums text-iris-600">
               {tp !== null ? `${Math.round(tp * 100)}%` : '—'}
-              <span className="ml-2 text-[13px] font-normal text-ink/50">看到 {ep} / {work.totalEpisodes} 集</span>
+              <span className="tabular-nums ml-2 text-[13px] font-normal text-ink/50">看到 {ep} / {work.totalEpisodes} 集</span>
             </span>
           </div>
           <ProgressBar value={tp ?? 0} tone="tv" />
@@ -111,7 +111,7 @@ export function Detail({
             {quotes.map((e) => (
               <blockquote key={e.id} className="border-l-2 border-cinnabar-500/60 pl-3">
                 <p className="selectable-text font-serif text-[15px] italic leading-relaxed">「{e.quote}」</p>
-                <p className="mt-0.5 text-[12px] text-ink/45">
+                <p className="tabular-nums mt-0.5 text-[12px] text-ink/45">
                   {fmtDate(e.date)}
                   {e.page ? ` · 第 ${e.page} 页` : ''}
                   {e.episode ? ` · 第 ${e.episode} 集` : ''}
@@ -132,12 +132,12 @@ export function Detail({
           {list.map((e) => (
             <button key={e.id} onClick={() => setEntryForm({ entry: e })} className="card block w-full px-4 py-3.5 text-left">
               <div className="flex items-baseline justify-between gap-3">
-                <span className="text-[14px] font-medium">
+                <span className="tabular-nums text-[14px] font-medium">
                   {fmtDate(e.date)}
-                  {e.page ? <span className="text-ink/50"> · 读到第 {e.page} 页</span> : null}
-                  {e.episode ? <span className="text-ink/50"> · 看到第 {e.episode} 集</span> : null}
+                  {e.page ? <span className="tabular-nums text-ink/50"> · 读到第 {e.page} 页</span> : null}
+                  {e.episode ? <span className="tabular-nums text-ink/50"> · 看到第 {e.episode} 集</span> : null}
                   {e.posMin !== undefined || e.posSec !== undefined ? (
-                    <span className="text-ink/50"> · 看到{fmtDuration(e.posMin, e.posSec)}处</span>
+                    <span className="tabular-nums text-ink/50"> · 看到{fmtDuration(e.posMin, e.posSec)}处</span>
                   ) : null}
                 </span>
                 {entryDurationText(work, e) ? <span className="shrink-0 text-[12.5px] text-ink/45">{entryDurationText(work, e)}</span> : null}
